@@ -1,0 +1,362 @@
+[
+  {
+    "code": "ECO1113",
+    "subject": "Microeconomics",
+    "year": 1,
+    "semester": 1,
+    "source": "https://fbs.vau.ac.lk/wp-content/uploads/2024/06/Prospectus-BBM-Honours-2022-2023.pdf#page=75",
+    "title": "Markets and choices",
+    "pages": [
+      [
+        "Opportunity cost",
+        "The opportunity cost of a choice is the value of the best alternative given up.",
+        "A student can spend one hour tutoring for 600 or helping at a club for free. Choosing the club gives up 600 of earnings.",
+        "Should all rejected options be added together?",
+        "No. Count the best feasible alternative, since only one could be chosen."
+      ],
+      [
+        "Market balance",
+        "At equilibrium, quantity demanded equals quantity supplied at the same price.",
+        "At a price of 20, buyers want 90 units and sellers offer 65. The shortage is 25 units.",
+        "What if suppliers offer 100 instead?",
+        "There is excess supply of 10 units."
+      ],
+      [
+        "Demand shifts",
+        "A change in a good's own price moves along its demand curve. A change in the number of buyers can shift the entire curve.",
+        "More students arrive on campus. At the same price, the canteen sells more meals as the number of buyers rises.",
+        "Does a price cut alone shift demand?",
+        "No. Holding other factors fixed, it changes quantity demanded along the existing curve."
+      ]
+    ],
+    "practice": [
+      [
+        "A room can host event A worth 4000, B worth 3000 or C worth 2500. If you select A, what is the opportunity cost?",
+        "The best alternative is B. The opportunity cost is 3000, assuming all values are comparable net benefits."
+      ],
+      [
+        "Demand is 100 - 2P and supply is 10 + P. Find the equilibrium price and quantity.",
+        "Equating quantities gives 90 = 3P. Price is 30 and quantity is 40 on both sides."
+      ],
+      [
+        "A substitute becomes more expensive. What can happen to demand for this product at its existing price?",
+        "Some buyers may switch to this product. Demand shifts right if more units are desired at each price."
+      ]
+    ]
+  },
+  {
+    "code": "MGT1213",
+    "subject": "Business Statistics",
+    "year": 1,
+    "semester": 2,
+    "source": "https://fbs.vau.ac.lk/wp-content/uploads/2024/06/Prospectus-BBM-Honours-2022-2023.pdf#page=75",
+    "title": "Summarising business data",
+    "pages": [
+      [
+        "Frequency tables",
+        "A frequency table groups observations into categories. Each observation should belong to exactly one category.",
+        "A shop receives 15 counter orders and 35 online orders. The online share is 35 out of 50 or 70%.",
+        "What is the counter share?",
+        "15/50 = 30%. The two shares sum to 100%."
+      ],
+      [
+        "Index numbers",
+        "An index compares a current value with a fixed base. Divide the current value by the base and multiply by 100.",
+        "Sales rise from 800 to 920 units. The sales index is 115, representing a 15% rise.",
+        "What does an index of 95 mean?",
+        "The value is 5% below the base."
+      ],
+      [
+        "Moving averages",
+        "A trailing average smooths a series by averaging a fixed number of recent observations.",
+        "Sales of 80, 90 and 100 give a three-period average of 90. A new value of 110 replaces 80, giving 100.",
+        "Why does a moving average react slowly?",
+        "Older observations remain in the window, reducing the impact of each new value."
+      ]
+    ],
+    "practice": [
+      [
+        "On Monday, 18 orders came by phone, 30 online and 12 in person. Find each share.",
+        "Total orders = 60. Phone represents 30%, online 50% and in person 20%."
+      ],
+      [
+        "An index falls from 120 to 108. What is the percentage fall relative to the earlier period?",
+        "The drop is 12 index points. Relative to 120 it is 12/120 = 10%."
+      ],
+      [
+        "For weekly orders of 40, 55, 70 and 85, find the two successive three-week averages.",
+        "The windows total 165 and 210. Divide each by three to obtain 55 and 70."
+      ]
+    ]
+  },
+  {
+    "code": "ACC2113",
+    "subject": "Cost and Management Accounting",
+    "year": 2,
+    "semester": 1,
+    "source": "https://fbs.vau.ac.lk/wp-content/uploads/2024/06/Prospectus-BBM-Honours-2022-2023.pdf#page=75",
+    "title": "Cost behaviour and break-even",
+    "pages": [
+      [
+        "Fixed and variable costs",
+        "Within a relevant range, total fixed cost stays constant while total variable cost changes with the number of units.",
+        "Monthly rent is 6000. Packing costs 12 per unit. At 100 units the total of these costs is 7200.",
+        "What is the extra cost of one more unit here?",
+        "12, assuming the extra unit requires no change in rent."
+      ],
+      [
+        "Contribution",
+        "Unit contribution is selling price minus unit variable cost. It covers fixed costs before generating profit.",
+        "A notebook sells for 200 and costs 130 per unit in variable expenses. Contribution is 70 per notebook.",
+        "What is total contribution for 40 units?",
+        "40 times 70 = 2800."
+      ],
+      [
+        "Break-even volume",
+        "Divide fixed cost by a positive unit contribution. Round up when sales must be whole items.",
+        "A stall has fixed costs of 3000 and earns 60 in contribution per sale. It breaks even after 50 sales.",
+        "What is profit at 55 sales?",
+        "55 times 60 minus 3000 = 300."
+      ]
+    ],
+    "practice": [
+      [
+        "Fixed cost is 9000 and unit variable cost is 30. Find total and average cost at 300 units.",
+        "Variable cost is 9000. Total cost is 18000, or 60 per unit."
+      ],
+      [
+        "A product sells for 350, uses materials costing 170 and incurs 55 of other variable costs. Find contribution for 80 units.",
+        "Contribution per unit is 350 - 170 - 55 = 125. For 80 units this is 10000."
+      ],
+      [
+        "A stall has fixed costs of 4500. Each sale contributes 80. How many sales are needed to avoid a loss?",
+        "4500/80 = 56.25. At least 57 sales are required. They leave 60 after fixed costs."
+      ]
+    ]
+  },
+  {
+    "code": "MGT2222",
+    "subject": "Logistics and Supply Chain Management",
+    "year": 2,
+    "semester": 2,
+    "source": "https://fbs.vau.ac.lk/wp-content/uploads/2024/06/Prospectus-BBM-Honours-2022-2023.pdf#page=75",
+    "title": "Stock and delivery planning",
+    "pages": [
+      [
+        "Reorder point",
+        "With steady demand, order when inventory position reaches expected demand during lead time plus safety stock.",
+        "Daily demand is 12 units and lead time is 5 days. With 10 units of safety stock the reorder point is 70.",
+        "What if lead time rises by a day?",
+        "The reorder point rises by 12 to 82."
+      ],
+      [
+        "Inventory position",
+        "Inventory position equals on-hand stock plus outstanding replenishment orders minus backorders.",
+        "There are 45 units on hand, 20 on order and 5 owed to customers. The inventory position is 60.",
+        "Why include outstanding orders?",
+        "They represent incoming stock. Ignoring them can lead to duplicate replenishment."
+      ],
+      [
+        "Delivery performance",
+        "On-time delivery rate compares orders delivered by the promised time with all orders due in a specified period.",
+        "A supplier had 80 deliveries due. Seventy-two were on time, giving an on-time rate of 90%.",
+        "What about orders due next month?",
+        "Exclude them from this period's denominator."
+      ]
+    ],
+    "practice": [
+      [
+        "Demand is 25 units per day. Delivery takes 4 days and safety stock is 15 units. Find the reorder point.",
+        "Lead-time demand is 100 units. Add 15 for a trigger of 115 units."
+      ],
+      [
+        "A shop has 40 units, expects 35 and owes 10. Its reorder point is 70. Is a new order due?",
+        "Position is 40 + 35 - 10 = 65. It is below the trigger, so the policy calls for an order."
+      ],
+      [
+        "Of 120 orders due this week, 6 arrived late and 3 are still missing after the deadline. Find the on-time rate.",
+        "111 orders were on time. 111/120 = 92.5%. The three missing orders are still counted as due."
+      ]
+    ]
+  },
+  {
+    "code": "PRO3113",
+    "subject": "Operations and Quality Management",
+    "year": 3,
+    "semester": 1,
+    "source": "https://fbs.vau.ac.lk/wp-content/uploads/2024/06/Prospectus-BBM-Honours-2022-2023.pdf#page=75",
+    "title": "Flow and quality measures",
+    "pages": [
+      [
+        "Process capacity",
+        "In a serial process with one unit passing through each step, the lowest step capacity limits sustainable output.",
+        "Cutting handles 40 pieces per hour, assembly 25 and packing 35. Assembly limits throughput to 25.",
+        "Will faster packing alone raise the limit?",
+        "No. Assembly remains the bottleneck."
+      ],
+      [
+        "First-pass yield",
+        "Count the products that meet requirements without rework, divided by all products entering the process.",
+        "A batch of 200 includes 12 units requiring rework and 8 scrapped immediately. First-pass yield is 180/200 = 90%.",
+        "Does successful rework change this measure?",
+        "No. Those units did not pass on the first attempt."
+      ],
+      [
+        "Work in progress",
+        "For a stable process, average items in the system equal average throughput times average time in the system.",
+        "At 12 orders per hour and 0.5 hours per order in the system, average work in progress is 6 orders.",
+        "Why convert minutes to hours?",
+        "Throughput is measured per hour. Time units must agree."
+      ]
+    ],
+    "practice": [
+      [
+        "Three workstations process 18, 24 and 15 items per hour. Double the last rate. What is the new capacity?",
+        "Rates become 18, 24 and 30. The first station now limits output to 18 items per hour."
+      ],
+      [
+        "Of 500 units, 470 pass immediately, 20 pass after correction and 10 are scrapped. Compare first-pass and final yield.",
+        "First-pass yield is 470/500 = 94%. Final yield is 490/500 = 98%."
+      ],
+      [
+        "A stable process completes 24 jobs per hour and has 8 jobs in progress on average. Find average time in the system.",
+        "8/24 hour is one third of an hour, or 20 minutes."
+      ]
+    ]
+  },
+  {
+    "code": "MAR3233",
+    "subject": "Digital Marketing",
+    "year": 3,
+    "semester": 2,
+    "source": "https://fbs.vau.ac.lk/wp-content/uploads/2024/06/Prospectus-BBM-Honours-2022-2023.pdf#page=75",
+    "title": "Measuring a campaign",
+    "pages": [
+      [
+        "Click-through rate",
+        "Divide clicks by impressions for the same campaign and time period. Impressions count displays, including repeat views.",
+        "An advert receives 120 clicks from 6000 impressions. Click-through rate is 2%.",
+        "Does this measure actual sales?",
+        "No. A click records an interaction, not a completed order."
+      ],
+      [
+        "Conversion rate",
+        "Define the action and denominator before reporting conversions. A session-based rate uses sessions with the action divided by all sessions.",
+        "Out of 400 landing page sessions, 24 contain a signup. The signup rate is 6%.",
+        "Can 24 signups be assumed to be 24 purchases?",
+        "No. They are different events and require separate tracking."
+      ],
+      [
+        "Cost per acquisition",
+        "Divide campaign spend by the number of new customers attributed to it. Keep the attribution rule consistent.",
+        "Spending 12000 for 30 attributed customers gives 400 per customer.",
+        "What if no new customers are observed?",
+        "The ratio is undefined. Report spend and zero acquisitions separately."
+      ]
+    ],
+    "practice": [
+      [
+        "Campaign A gets 150 clicks from 5000 impressions. B gets 240 from 12000. Which has the higher rate?",
+        "A has 3% and B has 2%. A has the higher rate even though B has more clicks."
+      ],
+      [
+        "There are 800 sessions, 120 with an item in the basket and 36 with a purchase. Find session purchase rate.",
+        "36/800 = 4.5%. Dividing by 120 would instead measure purchases relative to basket sessions if those purchases came from that group."
+      ],
+      [
+        "Two campaigns cost 8000 and 12000, producing 20 and 40 distinct new customers respectively. Find combined acquisition cost.",
+        "Combined spend is 20000 for 60 customers, about 333.33 each. Use the totals rather than a simple mean of the two rates."
+      ]
+    ]
+  },
+  {
+    "code": "MGT4113",
+    "subject": "Strategic Management",
+    "year": 4,
+    "semester": 1,
+    "source": "https://fbs.vau.ac.lk/wp-content/uploads/2024/06/Prospectus-BBM-Honours-2022-2023.pdf#page=75",
+    "title": "Strategy and execution",
+    "pages": [
+      [
+        "Internal and external factors",
+        "In a SWOT review, strengths and weaknesses describe the organisation. Opportunities and threats concern its environment.",
+        "A skilled design team is an internal strength. A new competitor is an external threat.",
+        "How would you classify an outdated ordering system?",
+        "An internal weakness, because the organisation operates and can change the system."
+      ],
+      [
+        "Strategic choice",
+        "A coherent strategy links a target group, a need and a set of activities. It also defines what the organisation will decline.",
+        "A small printer serves students needing same-day handouts. It limits paper options to keep turnaround predictable.",
+        "What trade-off does this create?",
+        "Customers wanting unusual formats may go elsewhere. A simpler range supports faster service."
+      ],
+      [
+        "Performance measures",
+        "Translate an objective into a measure with a baseline, target, owner and date.",
+        "A service team aims to cut median response time from 12 hours to 8 hours by June. The team lead reviews it weekly.",
+        "Which companion measure could detect rushed replies?",
+        "Track reopened cases or resolution quality alongside speed."
+      ]
+    ],
+    "practice": [
+      [
+        "Classify a dependable delivery fleet and a new market opening nearby.",
+        "The fleet is an internal strength. The nearby market is an external opportunity. Explain how the fleet could help serve that market."
+      ],
+      [
+        "A cafe wants to serve commuters in five minutes. Name a supporting activity and a trade-off.",
+        "Prepare a short breakfast menu in batches. This reduces waiting but limits custom orders and may create waste when demand is low."
+      ],
+      [
+        "A shop wants fewer returns. Define a target that remains meaningful when sales volume changes.",
+        "For example, reduce returned units divided by units sold from 6% to 4% by December. Compare equal return windows and assign a manager to review monthly."
+      ]
+    ]
+  },
+  {
+    "code": "MAR4223",
+    "subject": "Internship",
+    "year": 4,
+    "semester": 2,
+    "source": "https://fbs.vau.ac.lk/wp-content/uploads/2024/06/Prospectus-BBM-Honours-2022-2023.pdf#page=75",
+    "title": "Learning from a placement",
+    "pages": [
+      [
+        "Learning objectives",
+        "Describe a skill, an observable action and evidence that a supervisor can review.",
+        "A trainee plans to prepare a weekly summary using anonymised sales totals and explain one trend to a supervisor.",
+        "Why is learn more about sales difficult to assess?",
+        "It lacks a specific output or a criterion for judging progress."
+      ],
+      [
+        "Reflective records",
+        "Separate the situation, the action taken, the result and the next improvement. Use your own experience.",
+        "A trainee notices repeated questions, drafts a short guide and collects feedback on which steps remain unclear.",
+        "What would strengthen the reflection?",
+        "Record a concrete outcome and describe how it changed the next attempt."
+      ],
+      [
+        "Handling evidence",
+        "Use only approved examples. Leave out customer identities, internal figures and confidential screenshots unless explicitly authorised.",
+        "A supervisor permits a blank template and a chart built with invented figures. The trainee labels the figures as simulated.",
+        "Why is deleting the customer name sometimes insufficient?",
+        "Dates, locations and unusual transactions can still identify someone."
+      ]
+    ],
+    "practice": [
+      [
+        "Rewrite improve communication as an observable learning objective.",
+        "For example, give a three-minute project update each Friday and ask the supervisor to rate clarity using the same checklist."
+      ],
+      [
+        "A report was returned because units were missing. Suggest a corrective action and a way to check it.",
+        "Add units to headings and use a pre-submission checklist. Track whether unit-related corrections fall in later reviews."
+      ],
+      [
+        "An internal dashboard contains client names. How can you demonstrate the reporting skill without distributing the dashboard?",
+        "Ask permission to recreate a blank layout with synthetic data. Label it as a demonstration and describe the method without disclosing internal records."
+      ]
+    ]
+  }
+]

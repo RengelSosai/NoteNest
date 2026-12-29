@@ -1,0 +1,362 @@
+[
+  {
+    "code": "TICT1134",
+    "subject": "Fundamentals of Computer Programming",
+    "year": 1,
+    "semester": 1,
+    "source": "https://fts.vau.ac.lk/wp-content/uploads/2024/07/HB-2022.pdf#page=34",
+    "title": "Tracing a program",
+    "pages": [
+      [
+        "Assignment",
+        "An assignment evaluates the right side using the current values, then replaces the value on the left.",
+        "Set x to 4. Set y to x + 2. Now set x to 10. The stored number in y is still 6.",
+        "What does y + x give now?",
+        "6 + 10 = 16. Changing x does not rerun earlier assignments."
+      ],
+      [
+        "Branch order",
+        "An if / else-if chain runs the first true branch. Put narrower thresholds before broader ones.",
+        "For a score of 85, checking score >= 50 before score >= 80 labels the score as a pass and skips the higher band.",
+        "How would you handle exactly 80?",
+        "Test score >= 80 first. The equality includes the boundary."
+      ],
+      [
+        "Loop state",
+        "Record the accumulator after each iteration. Start a sum at zero and a product at one.",
+        "Adding the list [2, 5, 1] to a running sum gives 0, 2, 7, 8.",
+        "What happens for an empty list?",
+        "The loop runs zero times. The starting sum stays zero."
+      ]
+    ],
+    "practice": [
+      [
+        "Start a = 3. Set b = 2*a, then a = b - 1. What is a*b?",
+        "b becomes 6. The new a is 5, so the result is 30."
+      ],
+      [
+        "A delivery rule waives fees at 5000, charges 100 at 2000 and otherwise 200. Trace a purchase of 2400.",
+        "Test the 5000 threshold first. It fails. The 2000 test succeeds, so the fee is 100."
+      ],
+      [
+        "Multiply only the even values of [3, 4, 2, 7, 6]. Give each change.",
+        "Start at 1. Multiply by 4, then 2, then 6. The successive products are 4, 8 and 48."
+      ]
+    ]
+  },
+  {
+    "code": "TICT1224",
+    "subject": "Object Oriented Programming",
+    "year": 1,
+    "semester": 2,
+    "source": "https://fts.vau.ac.lk/wp-content/uploads/2024/07/HB-2022.pdf#page=34",
+    "title": "Designing objects",
+    "pages": [
+      [
+        "State and identity",
+        "A class describes a type of object. Different instances can carry different values for the same field.",
+        "Two copies of a book share a title but have distinct copy IDs. Lending one changes only its own status.",
+        "Should the loan status belong to the class as a shared field?",
+        "No. Each physical copy has its own loan status."
+      ],
+      [
+        "Encapsulation",
+        "Keep data changes inside operations that enforce the rules of an object.",
+        "A seat counter starts at 1. A reserve operation checks availability and decreases the count only on success.",
+        "What should a second reserve call do?",
+        "Return failure and leave the count at zero."
+      ],
+      [
+        "Polymorphism",
+        "A common operation can have different implementations for different types.",
+        "A PDF and a book implement accessInstructions(). One returns a link, the other returns a pickup point.",
+        "What does the calling screen need to know?",
+        "Only the shared operation and what it returns."
+      ]
+    ],
+    "practice": [
+      [
+        "A library owns three copies. Two are on loan. Name the objects and a useful class-level summary.",
+        "Create three BookCopy objects with distinct IDs. Count the objects currently on loan to obtain two. Avoid a single shared loan flag."
+      ],
+      [
+        "Design a release operation for a room with 20 seats. What if all seats are already free?",
+        "Check freeSeats < 20 before incrementing. Reject an extra release at 20 to keep the count within its valid range."
+      ],
+      [
+        "Add an audio recording type without editing the listing screen. Describe the change.",
+        "Implement accessInstructions() for a recording to return a playback link. Let the screen call the existing operation."
+      ]
+    ]
+  },
+  {
+    "code": "TICT2113",
+    "subject": "Data Structures and Algorithms",
+    "year": 2,
+    "semester": 1,
+    "source": "https://fts.vau.ac.lk/wp-content/uploads/2024/07/HB-2022.pdf#page=34",
+    "title": "Choosing a data structure",
+    "pages": [
+      [
+        "Stacks",
+        "The most recent pushed item is the first item removed. A peek reads the top without removing it.",
+        "Push A, B, C. Pop returns C and the new top is B.",
+        "What remains after another pop?",
+        "Only A remains."
+      ],
+      [
+        "Queues",
+        "A first-in first-out queue serves entries in arrival order. Enqueue at the rear and dequeue at the front.",
+        "Requests A and B arrive. Serve A and add C. The remaining order is B, C.",
+        "Who is served next?",
+        "B arrived before C."
+      ],
+      [
+        "Binary search",
+        "With sorted data, compare the target to the middle element and discard the half that cannot contain it.",
+        "Find 14 in [2,5,8,11,14]. Compare to 8, then search [11,14]. Choose the lower middle 11 and finally reach 14.",
+        "Why would an unsorted list cause trouble?",
+        "A discarded half might still contain the target."
+      ]
+    ],
+    "practice": [
+      [
+        "Push 2 and 4, pop once, push 7, then pop twice. List the three returned values.",
+        "They are 4, 7 and 2. The second push sequence sits above the older 2."
+      ],
+      [
+        "A print queue contains J, K and L. Serve two jobs and add M and N. Which job is second now?",
+        "The queue becomes L, M, N after removing J and K. M is second."
+      ],
+      [
+        "Trace a search for 6 in [1,3,5,7,9,11,13].",
+        "Compare with 7, then 3, then 5. The remaining interval is empty. The target is absent."
+      ]
+    ]
+  },
+  {
+    "code": "TICT2244",
+    "subject": "Computer Graphics",
+    "year": 2,
+    "semester": 2,
+    "source": "https://fts.vau.ac.lk/wp-content/uploads/2024/07/HB-2022.pdf#page=34",
+    "title": "2D transformations",
+    "pages": [
+      [
+        "Translation",
+        "Add the same displacement to every vertex. Translation preserves shape, length and orientation.",
+        "Move (2,3) by (4,-1). The result is (6,2).",
+        "What displacement reverses this move?",
+        "Use (-4,1)."
+      ],
+      [
+        "Scaling",
+        "Multiply coordinates by scale factors about the origin. Unequal factors can change the aspect ratio.",
+        "Scaling (3,4) by factors (2,0.5) gives (6,2).",
+        "How does the area of a rectangle change here?",
+        "The area multiplier is 2 times 0.5, which is 1."
+      ],
+      [
+        "Order of operations",
+        "With x right and y up, a 90-degree counterclockwise rotation about the origin maps (x,y) to (-y,x).",
+        "Rotate (1,2) to (-2,1), then move right by 3 to (1,1).",
+        "What if you translate first?",
+        "Moving to (4,2) and rotating gives (-2,4). Order matters."
+      ]
+    ],
+    "practice": [
+      [
+        "Move a line from (1,1) and (4,5) by (-3,2). What is its new length?",
+        "The endpoints become (-2,3) and (1,7). The differences are 3 and 4, giving length 5."
+      ],
+      [
+        "A 4 by 3 rectangle is scaled by 1.5 horizontally and 2 vertically. Find its new area.",
+        "New dimensions are 6 by 6. Area is 36, three times the original 12."
+      ],
+      [
+        "Rotate (2,0) twice by 90 degrees counterclockwise. Compare with a single 180-degree rotation.",
+        "The first result is (0,2). The second is (-2,0), matching a single 180-degree rotation."
+      ]
+    ]
+  },
+  {
+    "code": "TICT3113",
+    "subject": "Computer Architecture and Organization",
+    "year": 3,
+    "semester": 1,
+    "source": "https://fts.vau.ac.lk/wp-content/uploads/2024/07/HB-2022.pdf#page=34",
+    "title": "Processor performance",
+    "pages": [
+      [
+        "Clock periods",
+        "The time per clock cycle is the reciprocal of clock frequency. One GHz means one billion cycles per second.",
+        "At 2 GHz, each cycle takes 0.5 nanoseconds.",
+        "How long do 20 cycles take?",
+        "20 times 0.5 ns gives 10 ns."
+      ],
+      [
+        "Instruction mix",
+        "Average cycles per instruction is a weighted mean. Weight each class by its share of executed instructions.",
+        "If 75% take 1 cycle and the rest take 5, the mean is 0.75 + 1.25 = 2 cycles.",
+        "How many cycles for 500 such instructions?",
+        "500 times 2 gives 1000 cycles."
+      ],
+      [
+        "Execution time",
+        "CPU time equals instruction count times average cycles per instruction divided by clock frequency.",
+        "A task with 6 million instructions at CPI 2 on a 3 GHz processor takes 12 million / 3 billion = 4 ms.",
+        "Does doubling clock frequency always halve elapsed time?",
+        "Only the modeled CPU time halves if all other factors stay fixed. Waiting for external devices may still take time."
+      ]
+    ],
+    "practice": [
+      [
+        "At 2.5 GHz, how many cycles fit into 8 ns?",
+        "One cycle takes 0.4 ns. Divide 8 by 0.4 to get 20 cycles."
+      ],
+      [
+        "A trace has 60 simple instructions taking 1 cycle and 40 complex ones taking 3 cycles. Find average CPI.",
+        "Total cycles = 60 + 120 = 180. Divide by 100 instructions to get 1.8."
+      ],
+      [
+        "Compare 8 million instructions at CPI 1.5 on 2 GHz with 10 million at CPI 1 on 2.5 GHz.",
+        "The first takes 6 ms, the second 4 ms. The second finishes sooner despite its larger instruction count."
+      ]
+    ]
+  },
+  {
+    "code": "TICT3232",
+    "subject": "Software Quality Assurance",
+    "year": 3,
+    "semester": 2,
+    "source": "https://fts.vau.ac.lk/wp-content/uploads/2024/07/HB-2022.pdf#page=34",
+    "title": "Testing a release",
+    "pages": [
+      [
+        "Equivalence groups",
+        "Partition inputs into sets expected to behave alike, then test a representative of each set.",
+        "For an integer rating from 1 to 5, try 0, 3 and 7 to cover below, within and above the range.",
+        "What other input group matters?",
+        "Non-integers, such as 2.5 or a text value, also need handling."
+      ],
+      [
+        "Regression checks",
+        "A regression test guards an existing behaviour after the code changes.",
+        "After changing the module filter, repeat a known search and verify its expected result set.",
+        "Why retain a test that already passes?",
+        "A future change could unintentionally break the same behaviour."
+      ],
+      [
+        "Defect reports",
+        "Record the environment, steps, expected behaviour and actual result so a teammate can reproduce the problem.",
+        "On a 390 px screen, choose Paid and open a note. Back clears the filter even though Paid should remain selected.",
+        "What evidence would help?",
+        "Include the app version and a short screen recording using synthetic data."
+      ]
+    ],
+    "practice": [
+      [
+        "Choose tests for a mandatory field allowing 3 to 12 letters.",
+        "Include an empty input, a 2-letter value, a 6-letter value, a 13-letter value and a string containing a digit. Check each expected validation outcome."
+      ],
+      [
+        "A signup fix changes the shared form component. Which existing screens should be retested?",
+        "Retest login, profile updates and other forms using the component. Include valid and invalid submissions."
+      ],
+      [
+        "A button fails once on a phone. What should you record before calling the issue resolved?",
+        "Record device, browser, version, input and repetition count. Retry under the original conditions and record the frequency after the fix."
+      ]
+    ]
+  },
+  {
+    "code": "TICT4116",
+    "subject": "Group Research Project",
+    "year": 4,
+    "semester": 1,
+    "source": "https://fts.vau.ac.lk/wp-content/uploads/2024/07/HB-2022.pdf#page=34",
+    "title": "Planning a team study",
+    "pages": [
+      [
+        "Research scope",
+        "Choose a narrow question with a measurable outcome, a population and a comparison.",
+        "Compare time to locate a module using search versus a category menu among first-year volunteers.",
+        "What is the outcome measure?",
+        "Seconds from the task prompt to opening the correct module."
+      ],
+      [
+        "Pilot design",
+        "Run a small rehearsal to identify unclear instructions or timing problems before the main study.",
+        "Two volunteers interpret 'find a note' differently. Rewrite the task to specify the exact note title and stopping point.",
+        "Should the task prompt name the button to click?",
+        "Avoid giving away the action if discoverability is the outcome."
+      ],
+      [
+        "Team evidence",
+        "Document decisions and use shared definitions so the team can reproduce results.",
+        "The team defines success as opening the requested item within 60 seconds. Each observer records the same two fields: time and success.",
+        "Why record failures separately?",
+        "Dropping failures makes an interface with many failures look faster than it is."
+      ]
+    ],
+    "practice": [
+      [
+        "Turn 'Is our website good?' into a measurable question about errors.",
+        "For example, among first-year volunteers, does a labelled button reduce failed submissions compared with an icon alone? Count errors per attempt."
+      ],
+      [
+        "A second task is always faster, regardless of design. What change could reduce this bias?",
+        "Vary which design is tried first and use equivalent tasks. Record the order and inspect results by order."
+      ],
+      [
+        "Out of 25 attempts, 20 succeeded. How should the team report task speed?",
+        "Report 80% success. Give the time summary for the 20 successes with that denominator and describe how the five failures were handled."
+      ]
+    ]
+  },
+  {
+    "code": "TICT4223",
+    "subject": "Digital Image Processing",
+    "year": 4,
+    "semester": 2,
+    "source": "https://fts.vau.ac.lk/wp-content/uploads/2024/07/HB-2022.pdf#page=34",
+    "title": "Pixel neighbourhoods",
+    "pages": [
+      [
+        "Greyscale values",
+        "An 8-bit greyscale pixel can represent 256 integer values from 0 through 255.",
+        "Invert a pixel by subtracting its value from 255. A value of 45 becomes 210.",
+        "What happens if you invert twice?",
+        "Subtracting 210 from 255 restores the original 45."
+      ],
+      [
+        "Mean filtering",
+        "A mean filter replaces a pixel with the average of its neighbourhood. It can smooth both noise and detail.",
+        "A three-pixel window [30,60,90] has mean 60.",
+        "What is the mean of [0,0,240]?",
+        "80. The bright sample raises the average substantially."
+      ],
+      [
+        "Median filtering",
+        "The median of an odd number of samples is the middle value after sorting. It is less sensitive to a single outlier.",
+        "Sort [52,250,50] to [50,52,250]. The median is 52.",
+        "Would an isolated high value change the median as much as the mean?",
+        "Usually no. The middle rank depends on order rather than the size of the extreme value."
+      ]
+    ],
+    "practice": [
+      [
+        "Invert the row [0,64,128,255].",
+        "Subtract each value from 255. The result is [255,191,127,0]."
+      ],
+      [
+        "A 3 by 3 window has eight pixels at 20 and one at 200. Find its mean.",
+        "Eight times 20 plus 200 is 360. Divide by 9 to get 40."
+      ],
+      [
+        "Compare the mean and median for [8,9,10,11,252]. Which better represents the four low pixels?",
+        "The total is 290, so the mean is 58. The median is 10 and better represents the low cluster."
+      ]
+    ]
+  }
+]

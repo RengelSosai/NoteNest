@@ -1,0 +1,362 @@
+[
+  {
+    "code": "IT1152",
+    "subject": "Essentials of Statistics",
+    "year": 1,
+    "semester": 1,
+    "source": "https://fas.vau.ac.lk/wp-content/uploads/2026/01/FAS-Handbook-2022-2023.pdf#page=60",
+    "title": "Reading a dataset",
+    "pages": [
+      [
+        "Mean and median",
+        "The mean uses every value. The median is the middle of an ordered sample and is less affected by extreme observations.",
+        "For 2, 3, 4, 5, 26 the mean is 40/5 = 8 and the median is 4.",
+        "Which value better describes a typical observation here?",
+        "The median is closer to the cluster of four small values."
+      ],
+      [
+        "Range",
+        "Range is the largest value minus the smallest. It gives a quick measure of spread but ignores the internal distribution.",
+        "The waiting times 3, 4, 4 and 9 minutes have a range of 6 minutes.",
+        "Can two different samples have equal ranges?",
+        "Yes. The times 3, 6, 8 and 9 also span 6 minutes."
+      ],
+      [
+        "Weighted mean",
+        "When combining group averages, weight each mean by the number of observations in its group.",
+        "Ten scores average 60 and thirty average 80. Their overall mean is (600 + 2400)/40 = 75.",
+        "Why is 70 incorrect?",
+        "It gives each group equal weight despite their different sizes."
+      ]
+    ],
+    "practice": [
+      [
+        "For 10, 12, 13, 15, 50 find both measures. Replace 50 with 100 and repeat.",
+        "Mean 20 and median 13 become mean 30 and median 13. Only the mean changes."
+      ],
+      [
+        "Compare the range of [1, 2, 3, 10] and [1, 8, 9, 10]. What does it hide?",
+        "Both ranges are 9. Most values are near the low end in the first sample and near the high end in the second."
+      ],
+      [
+        "A class of 15 averages 70 and another of 25 averages 62. What is the combined mean?",
+        "The total is 1050 + 1550 = 2600. Divide by 40 students to get 65."
+      ]
+    ]
+  },
+  {
+    "code": "IT1232",
+    "subject": "Project Management",
+    "year": 1,
+    "semester": 2,
+    "source": "https://fas.vau.ac.lk/wp-content/uploads/2026/01/FAS-Handbook-2022-2023.pdf#page=60",
+    "title": "Project scheduling",
+    "pages": [
+      [
+        "Dependencies",
+        "A finish-to-start dependency means one activity must finish before the next begins.",
+        "Data collection takes 3 days and analysis needs 2 days after collection. Together they take 5 days.",
+        "Can adding an analyst remove the initial wait?",
+        "No. The data must still be collected first."
+      ],
+      [
+        "Critical path",
+        "The longest dependent chain sets the earliest completion time when resources are sufficient.",
+        "Two parallel paths take 8 and 5 days. Both must finish before a final 2-day review. The project needs 10 days.",
+        "How much can the shorter path slip?",
+        "Three days before it delays the review."
+      ],
+      [
+        "Risk planning",
+        "A useful risk entry specifies the event, likely effect, owner and response.",
+        "A delayed equipment delivery could postpone testing. The lab coordinator reserves a backup unit and confirms availability a week ahead.",
+        "What could trigger the backup plan?",
+        "No confirmed dispatch by a chosen date."
+      ]
+    ],
+    "practice": [
+      [
+        "Design takes 4 days. Building takes 6 days after design. Testing follows for 3 days. When does the chain finish?",
+        "4 + 6 + 3 = 13 working days, assuming no other delays."
+      ],
+      [
+        "A 2-day start precedes parallel tasks of 4 and 7 days, then 1 day of sign-off. What if the shorter task doubles?",
+        "Initially 10 days. The shorter task grows to 8 days, making the revised total 2 + 8 + 1 = 11 days."
+      ],
+      [
+        "A team relies on one room for interviews. Write a risk and response.",
+        "Room unavailability could delay interviews. Assign the coordinator to confirm bookings two days ahead and arrange a suitable alternate room."
+      ]
+    ]
+  },
+  {
+    "code": "IT2114",
+    "subject": "Data Structures",
+    "year": 2,
+    "semester": 1,
+    "source": "https://fas.vau.ac.lk/wp-content/uploads/2026/01/FAS-Handbook-2022-2023.pdf#page=60",
+    "title": "Arrays and linked lists",
+    "pages": [
+      [
+        "Array offsets",
+        "With fixed-size elements, the address of element i in a zero-based array is base plus i times element size.",
+        "At base 1000 with 4-byte elements, index 3 starts at 1012.",
+        "Where does index 0 start?",
+        "At the base address 1000."
+      ],
+      [
+        "List traversal",
+        "A singly linked list stores a reference to the next node. Following references from the head visits nodes in order.",
+        "For A to C to B to null, visiting the third node takes two next steps.",
+        "What marks the end of this list?",
+        "A null next reference on B."
+      ],
+      [
+        "Insertion costs",
+        "Inserting at the front of a packed array shifts existing elements. A linked list can instead update its head pointer.",
+        "Prepending X to A, B, C in an array moves three items. In a list, link X to A and set head to X.",
+        "Does a linked list always insert faster?",
+        "Finding a position can still require a full traversal."
+      ]
+    ],
+    "practice": [
+      [
+        "An array begins at byte 2048 and uses 8 bytes per element. Where does its fifth element start?",
+        "The fifth element has index 4. Its start address is 2048 + 4 times 8 = 2080."
+      ],
+      [
+        "Starting at P in P to Q to R to S, how many links are followed to reach S? What about a missing T?",
+        "Three links reach S. To establish T is absent, inspect all four nodes and the final null reference."
+      ],
+      [
+        "An array holds 9 elements and has spare capacity. Insert before index 4. How many entries move?",
+        "Indices 4 through 8 shift one place. That is five moves, followed by writing the new element."
+      ]
+    ]
+  },
+  {
+    "code": "IT2244",
+    "subject": "Operating Systems",
+    "year": 2,
+    "semester": 2,
+    "source": "https://fas.vau.ac.lk/wp-content/uploads/2026/01/FAS-Handbook-2022-2023.pdf#page=60",
+    "title": "CPU scheduling",
+    "pages": [
+      [
+        "Arrival and completion",
+        "Turnaround time is the elapsed time from arrival to completion. It includes time spent waiting.",
+        "A process arrives at time 2, runs from 5 to 9 and finishes. Turnaround is 7 and waiting time is 3.",
+        "How long did the CPU serve it?",
+        "Four time units, from 5 to 9."
+      ],
+      [
+        "First come, first served",
+        "In non-preemptive FCFS, the ready process that arrived first runs to completion of its burst.",
+        "A and B are ready at 0 in that order, needing 6 and 2 units. B waits 6. Mean wait is 3.",
+        "How does reversing the order change mean wait?",
+        "B waits 0 and A waits 2. The new mean is 1."
+      ],
+      [
+        "Round robin",
+        "A runnable process receives up to one time quantum and then rejoins the queue if work remains.",
+        "For A = 5, B = 3 and quantum 2, both ready at 0, the order is A, B, A, B, A. Ignore switching cost.",
+        "At what time does B finish?",
+        "B uses 2 units from 2 to 4 and 1 from 6 to 7, so completion is 7."
+      ]
+    ],
+    "practice": [
+      [
+        "A CPU-only process arrives at 4, completes at 17 and uses 8 units of CPU. Find turnaround and waiting time.",
+        "Turnaround is 17 - 4 = 13. With no I/O, waiting time is 13 - 8 = 5."
+      ],
+      [
+        "A, B and C arrive together in this order with bursts 4, 3 and 2. Compute mean waiting time.",
+        "They wait 0, 4 and 7 respectively. The mean is 11/3, about 3.67 time units."
+      ],
+      [
+        "A needs 4 and B needs 2. Both start ready, A first. Use quantum 1 with no switching cost. Find completion times.",
+        "A, B, A, B, A, A occupy six units. B completes at 4 and A at 6."
+      ]
+    ]
+  },
+  {
+    "code": "IT3143",
+    "subject": "Digital Image Processing",
+    "year": 3,
+    "semester": 1,
+    "source": "https://fas.vau.ac.lk/wp-content/uploads/2026/01/FAS-Handbook-2022-2023.pdf#page=60",
+    "title": "Histograms and contrast",
+    "pages": [
+      [
+        "Histogram counts",
+        "A greyscale histogram counts how many pixels have each intensity. It discards spatial order.",
+        "For [0,1,1,2,2,2], counts for levels 0, 1, 2 are 1, 2 and 3.",
+        "Does reversing the row change the histogram?",
+        "No. Each intensity still occurs the same number of times."
+      ],
+      [
+        "Relative frequencies",
+        "Divide each histogram count by the total pixel count to obtain a proportion. The proportions sum to one.",
+        "A 100-pixel region has 25 dark, 40 mid-tone and 35 bright pixels. The bright proportion is 0.35.",
+        "What fraction is dark or mid-tone?",
+        "The groups do not overlap, so 0.25 + 0.40 = 0.65."
+      ],
+      [
+        "Thresholding",
+        "A threshold converts intensities into two classes. State explicitly whether equality belongs to the high class.",
+        "With high defined as at least 100, [80,100,120] maps to [0,1,1].",
+        "What changes if high means strictly greater than 100?",
+        "The middle value becomes 0. The result is [0,0,1]."
+      ]
+    ],
+    "practice": [
+      [
+        "Build a histogram for [3,0,3,1,0,3,1,3] using levels 0 through 3.",
+        "The counts are [2,2,0,4]. Their sum is 8, equal to the number of pixels."
+      ],
+      [
+        "An image has 16 rows and 20 columns. A level occurs 48 times. What percentage is this?",
+        "There are 320 pixels. 48 divided by 320 is 0.15, or 15%."
+      ],
+      [
+        "For [54,60,88,60,42], mark values at least 60 as 1. What share is high?",
+        "The mask is [0,1,1,1,0]. Three of five pixels, or 60%, are high."
+      ]
+    ]
+  },
+  {
+    "code": "IT3213",
+    "subject": "Human Computer Interaction",
+    "year": 3,
+    "semester": 2,
+    "source": "https://fas.vau.ac.lk/wp-content/uploads/2026/01/FAS-Handbook-2022-2023.pdf#page=60",
+    "title": "Usability in practice",
+    "pages": [
+      [
+        "Visibility of system status",
+        "After an action, show what happened and whether the user needs to do anything next.",
+        "An upload screen switches from Uploading to Awaiting review after the file arrives. The seller knows it has not yet been published.",
+        "Why disable the submit button during upload?",
+        "It reduces accidental duplicate submissions while progress feedback explains the wait."
+      ],
+      [
+        "Error recovery",
+        "Explain what went wrong near the relevant field and preserve valid input so the user can recover.",
+        "An oversized upload triggers a message beside the file selector with the allowed size and format. The title stays filled.",
+        "What is missing from a message that only says Invalid?",
+        "It does not identify the problem or how to fix it."
+      ],
+      [
+        "Task success",
+        "Define a clear completion point before measuring whether participants complete a task.",
+        "Eight of ten volunteers open the requested module without help. Unaided task success is 80%.",
+        "How should assisted completions be reported?",
+        "Report them separately so they do not inflate unaided success."
+      ]
+    ],
+    "practice": [
+      [
+        "A buyer taps Save and sees no response. Propose feedback for both success and failure.",
+        "Change the button to Saved after confirmation. On failure keep the original action, explain the problem and offer retry."
+      ],
+      [
+        "Write an error message for a JPG attached to a PDF-only form.",
+        "Example: Choose a PDF up to 10 MB. The selected file is a JPG. Keep the remaining fields unchanged."
+      ],
+      [
+        "Among 16 users, 12 finish alone, 3 need help and 1 gives up. Find unaided and total completion rates.",
+        "Unaided success is 12/16 = 75%. Including help, completion is 15/16 = 93.75%."
+      ]
+    ]
+  },
+  {
+    "code": "IT4113",
+    "subject": "Computer Organisation and Architecture",
+    "year": 4,
+    "semester": 1,
+    "source": "https://fas.vau.ac.lk/wp-content/uploads/2026/01/FAS-Handbook-2022-2023.pdf#page=60",
+    "title": "Memory hierarchy",
+    "pages": [
+      [
+        "Locality",
+        "Temporal locality means reusing recent data. Spatial locality means accessing nearby addresses.",
+        "Summing consecutive array elements uses spatial locality. Updating the running total repeatedly shows temporal locality.",
+        "Why read a whole cache line?",
+        "Nearby values may be needed soon, avoiding separate accesses to slower memory."
+      ],
+      [
+        "Cache hit rate",
+        "Hit rate is hits divided by accesses. Miss rate is one minus hit rate.",
+        "In 500 reads, 450 hits give a hit rate of 90% and a miss rate of 10%.",
+        "How many reads miss?",
+        "500 minus 450 gives 50."
+      ],
+      [
+        "Average access time",
+        "In a simple serial model, average time equals hit time plus miss rate times the additional miss penalty.",
+        "A 2 ns hit time, 5% miss rate and 40 ns extra penalty give 2 + 0.05 times 40 = 4 ns.",
+        "What if the miss rate doubles?",
+        "Average time rises to 2 + 0.10 times 40 = 6 ns."
+      ]
+    ],
+    "practice": [
+      [
+        "A loop repeatedly scans one small table in order. Which types of locality are present?",
+        "Consecutive entries show spatial locality. Repeating the scan soon reuses entries and shows temporal locality."
+      ],
+      [
+        "A cache serves 960 of 1200 requests. Compute hits and misses as percentages.",
+        "The hit rate is 960/1200 = 80%. The remaining 240 requests give a 20% miss rate."
+      ],
+      [
+        "Compare cache A with 1 ns hits and 10% misses to B with 2 ns hits and 4% misses. Both have a 50 ns extra penalty.",
+        "A averages 1 + 0.10 times 50 = 6 ns. B averages 2 + 0.04 times 50 = 4 ns. B is faster on average."
+      ]
+    ]
+  },
+  {
+    "code": "IT4216",
+    "subject": "Research Project",
+    "year": 4,
+    "semester": 2,
+    "source": "https://fas.vau.ac.lk/wp-content/uploads/2026/01/FAS-Handbook-2022-2023.pdf#page=60",
+    "title": "Interpreting research results",
+    "pages": [
+      [
+        "Define the unit of analysis",
+        "The unit of analysis is the entity represented by one independent observation in the analysis.",
+        "Twelve people perform five tasks each. There are 60 task records but only 12 participants.",
+        "Why distinguish records from participants?",
+        "Repeated results from one person may be correlated. Treating all records as independent exaggerates the amount of evidence."
+      ],
+      [
+        "Report the size of change",
+        "An absolute difference uses the original units. A relative change divides the difference by the baseline.",
+        "Median completion time falls from 80 seconds to 60 seconds. The decrease is 20 seconds or 25% of the original.",
+        "Which value is the denominator?",
+        "The baseline of 80 seconds."
+      ],
+      [
+        "Discuss limitations",
+        "A conclusion should distinguish observed outcomes from assumptions about a broader group.",
+        "A study of volunteers from one class can describe those volunteers. It cannot establish that every faculty would respond the same way.",
+        "What would improve coverage?",
+        "Recruit across several faculties and years using a documented sampling plan."
+      ]
+    ],
+    "practice": [
+      [
+        "A survey has 45 students each rating three prototypes. Report the participant and rating counts.",
+        "There are 45 participants and 135 ratings. Each participant contributes three related responses."
+      ],
+      [
+        "A task success rate rises from 60% to 75%. Express the change in percentage points and relative terms.",
+        "The absolute improvement is 15 percentage points. Relative improvement is 15/60 = 25%."
+      ],
+      [
+        "A prototype was tested only on fast campus Wi-Fi. State one limitation and one follow-up.",
+        "Results may not generalize to slower connections. Repeat the same tasks under measured mobile network conditions."
+      ]
+    ]
+  }
+]

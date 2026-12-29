@@ -1,0 +1,14 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { canonicalEmail, emailIssue } = require('../shared/accountValidation');
+const email = canonicalEmail(process.env.ADMIN_EMAIL);
+if (emailIssue(email)) throw Error('Configure ADMIN_EMAIL first.');
+const dir = require('../backend/hosting').hostingDirectory(process.env);
+if (!fs.existsSync(dir)) throw Error('Start NoteNest first and use its actual data directory.');
+const token = crypto.randomBytes(24).toString('hex');
+const file = path.join(dir, 'admin-recovery.json');
+const temp = file + '.' + crypto.randomUUID();
+fs.writeFileSync(temp, JSON.stringify({email, expires:Date.now()+600000,digest:crypto.createHash('sha256').update(token).digest('hex')}), {mode:0o600,flag:'wx'});
+fs.renameSync(temp,file);
+console.log('Admin recovery code (one use, 10 minutes): ' + token);

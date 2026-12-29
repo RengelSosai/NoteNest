@@ -1,0 +1,255 @@
+.uploadMeter {
+  background: var(--wash);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin: 12px 0;
+}
+.uploadMeter progress {
+  display: block;
+  width: 100%;
+  height: 16px;
+  accent-color: var(--sage);
+  margin-top: 7px;
+}
+.matchHint,
+.resourceReviews form p,
+.adminStats > p {
+  font-size: 14px;
+  margin: 6px 0 12px;
+}
+.declineMatch {
+  border-color: var(--brand);
+}
+.resourceReviews {
+  margin: 16px 0;
+  background: white;
+}
+.resourceReviews summary {
+  padding: 10px 0;
+  min-height: 46px;
+}
+.ratingSummary {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.resourceReviews .ratingSummary {
+  display: inline-block;
+  margin-left: 10px;
+}
+.studyCredit .ratingSummary span,
+.ratingSummary span {
+  color: var(--brand);
+}
+.resourceReviews textarea {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  border: 1px solid var(--field-border);
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+  color: var(--ink);
+  padding: 12px;
+}
+.scoreChoices {
+  display: flex;
+  gap: 6px;
+  max-width: 340px;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0 0 16px;
+  border: 0;
+}
+.scoreChoices legend {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.scoreChoices label {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+}
+.scoreChoices input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.scoreChoices span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 1px;
+  border-radius: 9px;
+  border: 1px solid var(--field-border);
+  color: var(--brand);
+  font-size: 15px;
+}
+.scoreChoices label:hover span {
+  background: var(--wash);
+}
+.scoreChoices input:checked + span {
+  color: white;
+  background: var(--brand);
+  border-color: var(--brand);
+}
+.scoreChoices input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.studentReview {
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+.studentReview strong {
+  display: inline-block;
+  margin: 0 12px;
+}
+.studentReview p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  margin: 6px 0 0;
+}
+.studentReview time {
+  font-size: 14px;
+}
+.reviewSaved {
+  font-weight: 600;
+  color: #365951;
+}
+.adminStats {
+  margin-bottom: 22px;
+}
+.statTotals,
+.chartGrid,
+.trendGroup {
+  display: grid;
+  gap: 14px;
+}
+.statTotals {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 14px 0;
+}
+.statTotals > div,
+.chartBox {
+  min-width: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.statTotals > div {
+  background: var(--wash);
+  font-size: 15px;
+  font-weight: 600;
+}
+.statTotals b {
+  display: block;
+  font-size: clamp(23px, 3vw, 32px);
+  line-height: 1.2;
+  margin-top: 7px;
+  letter-spacing: -0.025em;
+}
+.statTotals > div:last-child b {
+  color: var(--brand);
+}
+.chartGrid {
+  grid-template-columns: 1fr 1.1fr;
+}
+.chartBox h3 {
+  font-size: 18px;
+  margin: 0 0 14px;
+}
+.moduleRank {
+  margin: 18px 0;
+  font-size: 14px;
+}
+.moduleRank > div:first-child {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 6px;
+}
+.rankTrack {
+  height: 9px;
+  border-radius: 5px;
+  background: var(--wash);
+  margin: 6px 0;
+}
+.rankTrack > div {
+  background: var(--sage);
+  height: 100%;
+  border-radius: inherit;
+}
+.monthlyBars {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  align-items: end;
+  text-align: center;
+  font-size: 13px;
+}
+.barSlot {
+  height: 72px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 1px solid var(--border);
+  margin: 4px 0;
+}
+.barSlot > div {
+  background: var(--sage);
+  width: 60%;
+  max-width: 38px;
+  border-radius: 6px 6px 0 0;
+}
+.trendGroup > div:last-child .barSlot > div {
+  background: var(--brand);
+}
+.adminStats > p {
+  margin: 14px 2px;
+}
+@media (max-width: 830px) {
+  .chartGrid {
+    grid-template-columns: 100%;
+  }
+  .statTotals > div,
+  .chartBox {
+    padding: 16px;
+  }
+}
+@media (max-width: 580px) {
+  .statTotals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .statTotals > div:last-child {
+    grid-column: 1/-1;
+  }
+  .statTotals > div {
+    font-size: 14px;
+    padding: 12px;
+  }
+  .chartBox {
+    padding: 15px 12px;
+  }
+  .monthlyBars {
+    font-size: 12px;
+  }
+  .resourceReviews .ratingSummary {
+    display: block;
+    margin-left: 0;
+  }
+  .scoreChoices {
+    gap: 4px;
+  }
+  .scoreChoices span {
+    font-size: 14px;
+  }
+}

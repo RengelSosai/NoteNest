@@ -1,0 +1,449 @@
+/* Admin user directory and member activity */
+.userDirectory,
+.memberPage {
+  --subtle: color-mix(in srgb, var(--ink) 77%, var(--card));
+  --inset: clamp(16px, 2vw, 26px);
+}
+button.memberName {
+  padding: 0;
+  background: none;
+  border: none;
+  margin: 0;
+  font-size: inherit;
+  text-align: left;
+  min-height: 32px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--field-border);
+}
+.memberName svg {
+  vertical-align: -0.12em;
+  margin-left: 2px;
+}
+.memberName:hover {
+  color: var(--hover);
+  text-decoration-color: currentColor;
+}
+.directoryTools,
+.directoryPerson,
+.memberBanner,
+.memberBadges {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.directoryTools {
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.directoryTools p {
+  margin: 0;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.directoryTools label {
+  position: relative;
+  width: min(480px, 100%);
+}
+.directoryTools svg {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--brand);
+}
+.directoryTools input[type="search"] {
+  padding-left: 44px;
+  margin: 0;
+  font-weight: 400;
+}
+.directoryList,
+.memberPage section {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 3px 14px color-mix(in srgb, var(--ink) 3%, transparent);
+}
+.directoryRow {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 2.6fr) minmax(112px, 1fr) minmax(152px, 1.2fr)
+    minmax(100px, 0.9fr) 96px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px var(--inset);
+  font-size: 14px;
+}
+.directoryRow + .directoryRow,
+.memberActivity li + li {
+  border-top: 1px solid var(--border);
+}
+.directoryLabels {
+  background: var(--wash);
+  font-weight: 600;
+}
+.directoryLabels div:last-child,
+.directoryAction {
+  text-align: center;
+}
+.directoryAction button {
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  padding: 8px;
+}
+.directoryPerson .memberName {
+  font-size: 17px;
+}
+.directoryPerson .avatar {
+  flex: none;
+  margin: 0;
+  width: 44px;
+  height: 44px;
+  font-weight: 650;
+  font-size: 15px;
+}
+.directoryPerson > div,
+.memberIdentity,
+.memberActivity li > div {
+  min-width: 0;
+}
+.memberMeta,
+.memberOverview dt {
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--subtle);
+}
+.accessState {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--brand);
+  font-weight: 600;
+  font-size: 14px;
+}
+.accessState::before {
+  content: "";
+  border-radius: 100%;
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+}
+.accessState.enabled {
+  color: var(--sage);
+}
+.memberVerification .verifiedSeller,
+.memberBadges .verifiedSeller {
+  margin: 0;
+}
+.memberPage section {
+  margin: 0;
+  padding: 0;
+}
+.memberBanner {
+  padding: var(--inset);
+  gap: 20px;
+  background: var(--beige);
+}
+.memberBanner .avatar {
+  flex: none;
+  margin: 0;
+  height: 84px;
+  width: 84px;
+  border: 3px solid var(--card);
+  font:
+    bold 28px Georgia,
+    serif;
+  background: var(--brand);
+  color: var(--card);
+}
+.memberIdentity h2 {
+  font:
+    bold clamp(24px, 3vw, 34px) / 1.2 Georgia,
+    serif;
+  margin: 0 0 3px;
+}
+.memberSince {
+  margin-left: auto;
+  text-align: right;
+  font-weight: 600;
+  flex: none;
+}
+.memberBadges {
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 9px;
+}
+.memberOverview dl {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 0.7fr;
+  margin: 0;
+  padding: 20px var(--inset);
+  gap: 16px;
+}
+.memberOverview dl > div + div {
+  border-left: 1px solid var(--border);
+  padding-left: var(--inset);
+}
+.memberOverview dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+.activityGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 20px;
+  align-items: start;
+  gap: 20px;
+}
+.memberPage .memberActivity {
+  padding: var(--inset);
+}
+.memberActivity h2 {
+  font-size: 23px;
+  margin: 0 0 16px;
+}
+.activityTotals {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  padding: 14px 16px;
+  border-radius: 10px;
+  gap: 8px;
+  color: var(--subtle);
+  background: var(--ivory);
+  font-size: 14px;
+}
+.activityTotals strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 20px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.activityChoices {
+  display: flex;
+  gap: 22px;
+  border-bottom: 1px solid var(--border);
+  margin-top: 12px;
+}
+.activityChoices button {
+  padding: 8px 0;
+  margin: 0 0 -1px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  color: var(--subtle);
+  background: transparent;
+}
+.activityChoices button:is(:hover, [aria-pressed="true"]) {
+  color: var(--brand);
+  border-bottom-color: var(--terracotta);
+}
+.memberActivity ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.memberActivity li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+}
+.memberActivity li:last-child {
+  padding-bottom: 0;
+}
+.memberActivity b {
+  font-weight: 600;
+  font-size: 15px;
+}
+.activityResult {
+  flex: none;
+  max-width: 37%;
+  text-align: right;
+}
+.activityResult b {
+  color: var(--brand);
+}
+.memberActivity .openRequest {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  margin: 0;
+}
+.openRequest span {
+  font-size: 22px;
+  line-height: 1;
+}
+.requestDialog {
+  width: min(92%, 520px);
+  max-width: none;
+  max-height: 90dvh;
+  padding: clamp(16px, 4vw, 28px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 16px 52px var(--shadow);
+  overflow-wrap: anywhere;
+}
+.requestDialog::backdrop {
+  background: color-mix(in srgb, var(--ink) 43%, transparent);
+}
+.requestTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.requestTop button {
+  margin: 0;
+}
+.requestDialog h2 {
+  font-size: 26px;
+  margin: 12px 0 16px;
+}
+.requestDialog dl {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  font-size: 15px;
+  margin: 0 0 22px;
+}
+.requestDialog dt {
+  color: var(--subtle);
+}
+.requestDialog dd {
+  font-weight: 600;
+  margin: 0;
+}
+.requestMatch {
+  background: var(--wash);
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 15px;
+}
+.requestMatch h3 {
+  font-size: 17px;
+  margin: 0;
+}
+.requestMatch p {
+  margin: 4px 0 0;
+}
+.requestMatch button {
+  margin: 10px 0 0;
+}
+@media (max-width: 430px) {
+  .requestDialog dl {
+    grid-template-columns: 39% 1fr;
+    gap: 10px;
+    font-size: 14px;
+  }
+}
+.noActivity {
+  margin: 0;
+  padding: 28px 10px;
+  color: var(--subtle);
+  font-size: 15px;
+  text-align: center;
+}
+@media (max-width: 870px) {
+  .directoryRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "person person" "access state" "verification action";
+    gap: 8px;
+    padding-block: 16px;
+  }
+  .directoryLabels {
+    display: none;
+  }
+  .directoryPerson {
+    grid-area: person;
+    gap: 10px;
+  }
+  .directoryStatus {
+    grid-area: state;
+    text-align: right;
+  }
+  .accessType {
+    grid-area: access;
+  }
+  .memberVerification {
+    grid-area: verification;
+  }
+  .directoryAction {
+    grid-area: action;
+  }
+  .activityGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 14px;
+  }
+}
+@media (max-width: 620px) {
+  .directoryTools {
+    flex-direction: column;
+    align-items: start;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .directoryTools label {
+    width: 100%;
+  }
+  .memberBanner {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 12px;
+    font-size: 14px;
+  }
+  .memberBanner .avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 19px;
+    align-self: start;
+  }
+  .memberSince {
+    grid-column: 1/-1;
+    margin: 0;
+    text-align: left;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .memberOverview dl {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 16px;
+  }
+  .memberOverview dl > div + div {
+    padding-left: 0;
+    border: none;
+  }
+  .memberOverview dd {
+    margin: 0;
+    font-size: 15px;
+  }
+  .activityTotals {
+    grid-template-columns: 1fr 1fr;
+    padding: 12px;
+  }
+  .activityTotals div:first-child {
+    grid-column: 1/-1;
+  }
+  .activityTotals strong {
+    font-size: 18px;
+    margin: 0;
+  }
+  .memberActivity .memberMeta {
+    font-size: 13px;
+  }
+}

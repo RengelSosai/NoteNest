@@ -1,0 +1,241 @@
+.resourceIntro h1 {
+  font-size: clamp(25px, 3.2vw, 36px);
+  margin: 9px 0;
+}
+.resourceIntro p {
+  margin: 6px 0;
+}
+.resourceActions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.resourceActions form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 0;
+  gap: 8px;
+  font-size: 14px;
+}
+.resourceActions :is(button, button.primary) {
+  margin: 0;
+  padding: 10px 15px;
+  width: auto;
+  max-width: 100%;
+}
+.resourceIntro .previewHint {
+  background: var(--wash);
+  padding: 11px 15px;
+  border-radius: 9px;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.noteReader {
+  --gutter: clamp(7px, 1.5vw, 18px);
+  background: var(--wash);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  margin: 18px 0 32px;
+  isolation: isolate;
+  overflow-anchor: none;
+}
+.readerBar,
+.readerEnd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px var(--gutter);
+  background: var(--card);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.readerBar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--border);
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 2px 12px var(--shadow);
+}
+.readerMode {
+  color: var(--sage);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.readerMode::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.readerTools,
+.readerTools label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.readerTools label {
+  margin: 0;
+  font-weight: 500;
+}
+.readerTools span {
+  color: var(--ink);
+  white-space: nowrap;
+}
+.readerTools input[type="text"] {
+  width: 48px;
+  height: 37px;
+  font-size: 16px;
+  margin: 0;
+  padding: 4px;
+  text-align: center;
+  border-radius: 7px;
+}
+.readerBar button {
+  margin: 0;
+  padding: 0;
+  width: 41px;
+  min-height: 41px;
+  border-color: transparent;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1;
+}
+.readerBar .readerFit {
+  width: 56px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.readerBar button:disabled {
+  cursor: default;
+  opacity: 0.35;
+  background: transparent;
+}
+.readerBar .readerTop {
+  font-size: 20px;
+  background: var(--ivory);
+  border-color: var(--border);
+}
+.sheetScroller {
+  overflow-x: auto;
+  padding: var(--gutter);
+}
+.sheetList {
+  display: grid;
+  gap: var(--gutter);
+  margin-inline: auto;
+}
+.noteSheet {
+  background: white;
+  box-shadow: 0 2px 10px var(--shadow);
+  position: relative;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  min-width: 0;
+}
+.sheetSurface,
+.sheetSurface canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.noteSheet button {
+  position: relative;
+}
+.readerEnd {
+  border-radius: 0 0 14px 14px;
+  border-top: 1px solid var(--border);
+}
+.readerEnd button {
+  margin: 0;
+  padding: 8px;
+  border: none;
+}
+.readerMessage {
+  padding: 32px 16px;
+  text-align: center;
+}
+/* Position selectable PDF.js text over the rendered canvas. */
+.pdfText {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  text-size-adjust: none;
+  transform-origin: 0 0;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.pdfText :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0 0;
+  user-select: text;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1))
+    scale(var(--min-font-size-inv));
+}
+.pdfText .markedContent {
+  display: contents;
+}
+.pdfText span::selection {
+  background: rgba(198, 93, 59, 0.28);
+  color: transparent;
+}
+@media (max-width: 720px) {
+  .readerMode {
+    display: none;
+  }
+  .readerBar {
+    gap: 2px;
+    padding: 6px;
+  }
+  .readerBar button {
+    width: 35px;
+    min-height: 42px;
+  }
+  .readerTools {
+    gap: 0;
+  }
+  .readerTools label {
+    gap: 4px;
+  }
+  .readerTools input[type="text"] {
+    width: 38px;
+  }
+  .readerBar .readerFit {
+    width: 47px;
+  }
+  .readerBar .readerTop {
+    display: none;
+  }
+  .readerEnd {
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .readerBar {
+    padding-inline: 2px;
+  }
+  .readerBar button {
+    width: 31px;
+  }
+  .readerTools span {
+    font-size: 13px;
+  }
+}

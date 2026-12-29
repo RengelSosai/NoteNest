@@ -1,0 +1,211 @@
+.siteFrame {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.siteFrame > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.siteFooter,
+.infoTop,
+.infoBanner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.siteFooter {
+  flex-wrap: wrap;
+  gap: 12px 26px;
+  padding: 24px 0 32px;
+  border-top: 1px solid var(--border);
+  width: min(92%, 1160px);
+  margin: 32px auto 0;
+  font-size: 14px;
+}
+.siteFooter span {
+  margin-right: auto;
+}
+.siteFooter a,
+.policyLink {
+  font-weight: 600;
+  color: var(--brand);
+  text-underline-offset: 4px;
+}
+.siteFooter a:not(:hover):not([aria-current]) {
+  text-decoration: none;
+}
+.siteFooter a:hover,
+.policyLink:hover {
+  color: var(--hover);
+}
+.policyLink {
+  display: inline-block;
+  margin: 4px 0 8px;
+}
+main.information {
+  flex: 1;
+  width: min(92%, 930px);
+  padding: 0;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+.infoTop {
+  padding: 22px 0;
+  flex-wrap: wrap;
+}
+.infoTop button {
+  margin: 0;
+}
+.infoBanner {
+  padding: clamp(22px, 5vw, 46px);
+  background: var(--beige);
+  border-radius: 22px;
+  justify-content: space-between;
+}
+.infoBanner span,
+.idReviewHeading small {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+.infoBanner h1 {
+  font:
+    bold clamp(30px, 4.1vw, 48px) / 1.12 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  margin: 10px 0 0;
+  text-wrap: balance;
+  outline: none;
+}
+.infoBanner img {
+  width: 23%;
+  max-height: 142px;
+}
+.infoContent {
+  counter-reset: topic;
+  max-width: 760px;
+  margin: 36px auto;
+  line-height: 1.7;
+  padding-left: 54px;
+}
+.infoContent h2 {
+  position: relative;
+  font-size: clamp(21px, 3vw, 25px);
+  margin: 32px 0 10px;
+}
+.infoContent h2::before {
+  counter-increment: topic;
+  content: counter(topic, decimal-leading-zero);
+  position: absolute;
+  left: -54px;
+  top: 1px;
+  background: var(--wash);
+  color: var(--brand);
+  font:
+    700 14px/34px "Segoe UI",
+    sans-serif;
+  width: 34px;
+  text-align: center;
+  border-radius: 50%;
+}
+.infoContent p {
+  margin: 8px 0 14px;
+}
+.infoHighlight,
+.reviewPanel,
+.rules.resaleCheck {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--terracotta);
+  background: var(--card);
+  padding: 16px 20px;
+  margin: 16px 0;
+}
+.reviewNeeded,
+.reviewDone {
+  font-weight: 600;
+  font-size: 14px;
+  padding: 4px;
+  color: var(--brand);
+}
+.reviewDone {
+  color: var(--sage);
+}
+.reviewCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 16px 0 8px;
+}
+.reviewCheck input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 3px 0 0;
+}
+.reviewPanel button.primary {
+  width: auto;
+  padding-inline: 22px;
+}
+.idReviewHeading {
+  overflow-wrap: anywhere;
+}
+.idReview .noteReader {
+  margin: 12px 0;
+  overflow: hidden;
+}
+.idReview .identityPages {
+  max-height: 44dvh;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.idReview div {
+  min-width: 0;
+}
+.idReview .idReviewHeading {
+  flex-wrap: wrap;
+}
+.idReview img {
+  max-height: 44dvh;
+}
+.idReview button:disabled,
+.reviewPanel button:disabled,
+button.approveReview:disabled {
+  color: var(--ink);
+  background: var(--wash);
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+@media (max-width: 650px) {
+  .infoBanner img {
+    display: none;
+  }
+  .infoTop .logo {
+    font-size: 22px;
+  }
+  .infoTop button {
+    font-size: 13px;
+    padding: 9px;
+  }
+  .infoTop {
+    gap: 8px;
+  }
+  .siteFooter {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .infoContent {
+    padding-left: 0;
+    margin: 22px 4px;
+  }
+  .infoContent h2 {
+    padding: 4px 0 0 42px;
+    min-height: 36px;
+  }
+  .infoContent h2::before {
+    left: 0;
+  }
+}

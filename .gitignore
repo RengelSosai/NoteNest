@@ -1,0 +1,14 @@
+node_modules/
+.env
+data/
+frontend/public/app.js
+coverage/
+
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite*
+student-register.json
+.railway/
+*.log
