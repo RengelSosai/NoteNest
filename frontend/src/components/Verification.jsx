@@ -73,7 +73,7 @@ export function VerificationForm({ user, send, switchToSeller }) {
   if (user.role === "Buyer")
     return (
       <div>
-        <p>Switch to Seller to submit a sample student ID for approval.</p>
+        <p>Switch to Seller to submit a student ID for approval.</p>
         <button type="button" onClick={switchToSeller}>
           Switch to Seller
         </button>
@@ -115,7 +115,7 @@ export function VerificationForm({ user, send, switchToSeller }) {
         />
       </label>
       <label className="studentId">
-        Sample student ID
+        Student ID
         <span>PDF (1–2 pages), JPG or PNG · Up to 10 MB</span>
         <input
           type="file"
@@ -131,11 +131,10 @@ export function VerificationForm({ user, send, switchToSeller }) {
         </p>
       )}
       <p className="idHelp">
-        Use a fictional student ID for testing. Show the university, full name,
-        photo and registration number clearly. The local reader looks for ID
-        text. The demo uses fictional student records. An admin checks the ID
-        before approval. The file is deleted after the decision. A fingerprint
-        of approved ID files is kept to detect reuse.
+        Keep the university name, full name and registration number legible.
+        Hide unrelated personal details. An admin reviews the file, then the
+        system deletes it. A digital fingerprint of approved files is kept
+        to detect reuse.
       </p>
     </Form>
   );
@@ -256,7 +255,7 @@ export function ReviewIdentity({ member, notify, send }) {
             ) : (
               <img
                 src={preview.url}
-                alt="Sample student ID"
+                alt="Student ID"
                 onLoad={() => setReady(true)}
                 onError={() =>
                   setError("Unable to display the ID. Reopen the submission.")
@@ -296,7 +295,7 @@ export function ReviewIdentity({ member, notify, send }) {
                 onChange={(e) => setRecord(e.target.checked)}
               />
               I matched the details to a trusted student record and resolved any
-              warnings (use a fictional record for this demo).
+              warnings.
             </label>
             {error && <p role="alert">{error}</p>}
             <button
@@ -452,9 +451,9 @@ function IdentityResults({ result }) {
       <p>
         {result.register === "matched"
           ? result.demoRegister
-            ? "Name and number match a fictional demo record."
+            ? "The built-in list is for testing. Verify these details independently."
             : "Name and number match the private student list."
-          : "No matching demo record. Check the student record manually."}
+          : "Check the student record manually."}
       </p>
       <p>
         Text checks can miss characters and cannot prove authenticity. Compare

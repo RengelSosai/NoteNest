@@ -233,7 +233,9 @@ async function create(env = process.env, recognize = readText, services = {}) {
   app.post("/api/logout", (req, res) =>
     req.session.destroy(() => res.json({})),
   );
-  require("./memberRecovery")({app, env, isHosted, one, sql, hash, check, sendMail:services.sendMail});
+  const recovery = require("./memberRecovery")({
+    app, env, isHosted, one, sql, transaction, notifyAdmins, hash, check, sendMail:services.sendMail
+  });
   app.post("/api/auth", async (req, res) => {
     const { name, password, role, register, intent } = req.body || {},
       email = canonicalEmail(req.body?.email);
@@ -325,8 +327,8 @@ async function create(env = process.env, recognize = readText, services = {}) {
   });
   app.get("/api/state", async (req, res) => {
     const u = req.user;
-    if (req.maintenance && u?.role !== "Admin") return res.json({maintenance:true});
-    if (!u) return res.json(isHosted ? { hosted: true } : {});
+    if (req.maintenance && u?.role !== "Admin") return res.json({maintenance:true, recovery:recovery.options});
+    if (!u) return res.json({ recovery:recovery.options });
     const admin = u.role === "Admin";
     u.photo = (await one("SELECT photo FROM avatars WHERE id=?", u.id))?.photo;
     u.profile = await profiles.get(u);
@@ -392,6 +394,7 @@ async function create(env = process.env, recognize = readText, services = {}) {
       else delete r.matchId;
     }
     if (admin) {
+      out.resetRequests = await recovery.requests();
       out.pendingIdDeletions=Number((await one("SELECT COUNT(*) AS total FROM identityDeletions")).total);
       out.approvalHistory = await sql("SELECT * FROM approvalLog ORDER BY decidedAt DESC,createdAt DESC,id DESC");
       out.analytics = await analytics(sql);
@@ -789,7 +792,7 @@ async function create(env = process.env, recognize = readText, services = {}) {
               scan.student ||
               scan.registration ||
               scan.fullName),
-          "We couldn't read student ID details. Upload a clear sample ID showing the university, full name and registration number.",
+          "We couldn't read student ID details. Upload a clear student ID showing the university, full name and registration number.",
           422,
         );
         const key = await files.put(file.data, file.ext, file.type);
@@ -837,7 +840,7 @@ async function create(env = process.env, recognize = readText, services = {}) {
                 : register === "matched"
                   ? registerFile
                     ? "Student record matched."
-                    : "Fictional demo record matched."
+                    : "An admin will verify the details."
                   : "An admin will compare your details with a student record."),
         });
       }

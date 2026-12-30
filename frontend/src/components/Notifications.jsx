@@ -30,7 +30,7 @@ export function useNotifications(data, load, page) {
         const previousIds = new Set(alerts.map((a) => a.id));
         if (
           inbox.alerts.some(
-            (a) => ["request-match", "request-upload", "material-request", "seller-submitted", "student-joined"].includes(a.kind) && !previousIds.has(a.id),
+            (a) => ["request-match", "request-upload", "material-request", "seller-submitted", "student-joined", "password-reset"].includes(a.kind) && !previousIds.has(a.id),
           )
         ) {
           const updated = await api("state");
@@ -142,6 +142,7 @@ export const alertTitles = {
   "request-upload": "Request update",
   "student-joined": "New student account",
   "student-login": "Student login",
+  "password-reset": "Password reset requested",
   "seller-submitted": "Seller approval requested",
   "material-request": "New material request",
   "module-suggestion": "Seller requested a new module",
@@ -191,6 +192,9 @@ export function Notifications({ alerts, user, goto, viewRequest, canUpload, swit
             <BuyerLink alert={a} user={user} published={published} open={open} />
             {a.kind === "module-suggestion" && user.role === "Admin" && (
               <button onClick={() => goto("Modules")}>View modules</button>
+            )}
+            {a.kind === "password-reset" && user.role === "Admin" && (
+              <button onClick={() => goto("Users")}>Review requests</button>
             )}
             {a.kind === "seller-submitted" && user.role === "Admin" && (
               <button onClick={() => goto("Approvals")}>View approvals</button>

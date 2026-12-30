@@ -127,7 +127,12 @@ test("Hosted mode requires HTTPS, disables terminal recovery and keeps private f
   for(const file of ["/.env","/data/notenest.db","/.git/config","/backend/server.js"])
     await secure(request(app).get(file)).expect(404);
   await secure(request(app).get("/api/state")).expect(200);
-  await secure(post(request(app),"recover",{email:user("Buyer").email})).expect(503);
+  const {body} = await secure(post(request(app),"recover",{email:user("Buyer").email})).expect(200);
+  assert.equal(body.review,true);
+  assert.equal(body.local,undefined);
+  assert.doesNotMatch(body.message,/terminal|token=|localhost/);
+  const guest=await secure(request(app).get("/api/state"));
+  assert.deepEqual(guest.body.recovery,{student:"review",admin:"owner"});
 });
 
 test("Seller ID is checked, approved and removed. A targeted upload reaches the requesting buyer only",async t=>{
@@ -206,4 +211,73 @@ test("An administrator can be initialized with a private precomputed hash only",
     ADMIN_PASSWORD:undefined,NOTENEST_ADMIN_HASH:salt+":"+crypto.scryptSync(password,salt,64).toString("hex"),
   });
   assert.equal((await state(await login({...admin,password}))).user.role,"Admin");
+});
+
+test("Admin-assisted reset is private, single-use and bound to an active student",async t=>{
+  const {app,admin,login,sql}=await fixture(t);
+  const person=user("Buyer");
+  const student=await login(person,true), staff=await login(admin), guest=request(app);
+  const unknown=await post(guest,"recover",{email:user("Seller").email}).expect(200);
+  const response=await post(guest,"recover",{email:person.email}).expect(200);
+  assert.deepEqual(response.body,unknown.body);
+  assert.equal(response.body.review,true);
+  assert.deepEqual((await post(guest,"recover",{email:admin.email}).expect(200)).body,unknown.body);
+  await post(guest,"recover",{email:person.email}).expect(429);
+  const data=await state(staff);
+  assert.equal(data.resetRequests.length,1);
+  assert.equal(data.alerts.filter(a=>a.kind==="password-reset").length,1);
+  assert.equal((await state(student)).resetRequests,undefined);
+  assert.equal((await state(student)).alerts.some(a=>a.kind==="password-reset"),false);
+  const {requestId,email}=data.resetRequests[0];
+  assert.equal(email,person.email);
+  const issue={requestId,action:"issue",verified:true};
+  await post(guest,"admin/recovery",issue).expect(403);
+  await post(student,"admin/recovery",issue).expect(403);
+  await post(staff,"admin/recovery",{...issue,verified:false}).expect(400);
+  const issueLink=async()=>{
+    const {body}=await post(staff,"admin/recovery",issue).set("Host","wrong.example.test").expect(200);
+    const url=new URL(body.link);
+    assert.equal(url.origin,"https://demo.example.test");
+    assert.equal(url.search,"");
+    assert.equal(body.email,person.email);
+    assert.ok(body.expires>Date.now() && body.expires<=Date.now()+900000);
+    return new URLSearchParams(url.hash.split("?")[1]).get("token");
+  };
+  const old=await issueLink(), token=await issueLink(), password=pass();
+  assert(!JSON.stringify(await state(staff)).includes(token));
+  assert(!JSON.stringify(sql("SELECT * FROM passwordResets")).includes(token));
+  await post(guest,"reset",{token:old,password}).expect(400);
+  await post(guest,"reset",{token,password,admin:true}).expect(400);
+  const results=await Promise.all([1,2].map(()=>post(request(app),"reset",{token,password})));
+  assert.deepEqual(results.map(r=>r.status).sort(),[200,400]);
+  assert.equal((await state(student)).user,undefined);
+  await post(guest,"auth",person).expect(401);
+  await login({...person,password});
+  assert.equal((await state(staff)).resetRequests.length,0);
+  await post(staff,"admin/recovery",issue).expect(409);
+});
+
+test("Expired, dismissed and superseded recovery requests cannot be used",async t=>{
+  const {app,admin,login,sql}=await fixture(t);
+  const staff=await login(admin), guest=request(app);
+  for (const reason of ["expiry","dismiss","suspend","password","age"]) {
+    const person=user("Seller");
+    const active=await login(person,true);
+    const {id}=(await state(active)).user;
+    await post(guest,"recover",{email:person.email}).expect(200);
+    const {requestId}=(await state(staff)).resetRequests.find(r=>r.email===person.email);
+    const issue={requestId,action:"issue",verified:true};
+    if (reason==="age") {
+      sql("UPDATE passwordResets SET createdAt=0 WHERE id=?",id);
+      await post(staff,"admin/recovery",issue).expect(409);
+      continue;
+    }
+    const {body}=await post(staff,"admin/recovery",issue).expect(200);
+    const token=new URLSearchParams(new URL(body.link).hash.split("?")[1]).get("token");
+    if (reason==="expiry") sql("UPDATE passwordResets SET expires=0 WHERE id=?",id);
+    if (reason==="dismiss") await post(staff,"admin/recovery",{requestId,action:"dismiss"}).expect(200);
+    if (reason==="suspend") await post(staff,"toggleMember",{id}).expect(200);
+    if (reason==="password") await post(active,"password",{current:person.password,password:pass()}).expect(200);
+    await post(guest,"reset",{token,password:pass()}).expect(400);
+  }
 });

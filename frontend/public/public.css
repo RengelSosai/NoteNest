@@ -742,29 +742,6 @@
   }
 }
 
-.demoNotice {
-  padding: 10px 5%;
-  color: var(--ink);
-  text-align: center;
-  font-size: 0.925rem;
-  background: var(--wash);
-  border-bottom: 1px solid var(--border);
-}
-.demoNotice strong {
-  color: var(--brand);
-  margin-right: 0.4rem;
-}
-@media (max-width: 540px) {
-  .demoNotice strong {
-    display: block;
-    margin: 0;
-  }
-  .demoNotice {
-    font-size: 0.86rem;
-    text-wrap: balance;
-  }
-}
-
 /* Account pages use the existing NoteNest books illustration. */
 .publicSite .loginPage {
   background: radial-gradient(ellipse at 16% 70%, #f2dfc9, transparent 55%), var(--ivory);

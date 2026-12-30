@@ -80,7 +80,7 @@ where students can securely share and access academic resources.
 - Monitor platform activities.
 - Manage inappropriate content.
 - Maintain platform security.
-- Recover an administrator password with a private reset link.
+- Review student password resets and create private, single-use links.
 
 ## 4. Academic Module Management
 
@@ -216,9 +216,17 @@ The hosted database contains the accounts, requests, session records, transactio
 
 ## 11. Authentication and password recovery
 
-Students and administrators use an email address and password. Registration does not verify inbox ownership. Administrative login has no second factor in this academic build. Use fictional records until a security and privacy review has been completed. If email delivery is unavailable, students can contact the administrator for a password reset after verifying their identity.
+Students and administrators use an email address and password. Registration does not verify inbox ownership. Administrative login has no second factor in this academic build. Use fictional records until a security and privacy review has been completed.
 
-Use **Forgot password?** on the appropriate login page and enter the account email. The reset link expires in 15 minutes, works once, and is invalidated by a password change or server restart. Resetting the password signs out existing sessions. Changing it from Profile keeps the current device signed in.
+Use **Forgot password?** on the student login page and enter the account email. On a hosted site without a mail provider, the admin receives an in-app notification. The student sees the same confirmation whether or not the email is registered.
+
+1. Open **Admin → Users → Password reset requests** and choose **Review reset**. Requests stay open for 24 hours.
+2. Verify the student’s identity independently. An email address alone does not prove account ownership. Dismiss requests that cannot be verified.
+3. Choose **Create reset link**, then **Open email draft**. Send the draft yourself to the registered address, or use **Copy link** to deliver it privately. Creating a link does not send mail. Never forward a link to an alternative address supplied by the requester.
+
+Each link lasts 15 minutes and works once. The database stores only a digest of the token, so a server restart keeps the link valid. Issuing another link, dismissing a request, suspending the account or changing the password invalidates it. Resetting the password signs out existing sessions. Changing it from Profile keeps the current device signed in.
+
+Set `PUBLIC_APP_URL` to the trusted public HTTPS origin for hosted resets. A configured mail provider enables automatic email delivery. Admin accounts cannot use the student review queue. Admin email recovery requires a working sender and a real admin mailbox. Keep the administrator password in a password manager.
 
 For a private local demonstration, the reset link appears in the terminal running NoteNest. Anyone with access to that terminal can reset accounts. Hosted mode disables terminal recovery. For email delivery, configure `PUBLIC_APP_URL` with the HTTPS website address and use a verified Brevo sender or authenticated SMTP. The optional local Gmail setup is `npm run setup:email`. Use a real, separate admin mailbox to receive email.
 

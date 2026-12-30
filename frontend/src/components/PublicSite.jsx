@@ -359,7 +359,7 @@ function link(route, params) {
   return "#" + route + (params.size ? "?" + params.toString() : "");
 }
 
-export default function PublicSite({ catalogueVersion, hosted, send, error, clear, onLogin }) {
+export default function PublicSite({ catalogueVersion, recovery, send, error, clear, onLogin }) {
   const [hash, setHash] = useState(
     ["#policy", "#about"].includes(location.hash) ? "" : location.hash,
   );
@@ -533,18 +533,10 @@ export default function PublicSite({ catalogueVersion, hosted, send, error, clea
           )}
         </div>
       </div>
-      {hosted && (
-        <aside className="demoNotice" aria-label="Project information">
-          <strong>University project</strong>{" "}
-          <span>
-            Payments are simulated. Use fictional details and sample IDs only.
-          </span>
-        </aside>
-      )}
       {loggingIn ? (
         <Auth
           key={hash}
-          hosted={hosted}
+          recoveryOptions={recovery}
           send={send}
           error={error}
           clear={clear}

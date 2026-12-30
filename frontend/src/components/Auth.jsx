@@ -9,6 +9,7 @@ import {
 
 export default function Auth({
   inline = false,
+  recoveryOptions,
   error,
   clear,
   admin,
@@ -31,6 +32,9 @@ export default function Auth({
   const register = step === "register";
   const login = step === "login";
   const recovery = !login && !register;
+  const delivery = admin ? recoveryOptions?.admin : recoveryOptions?.student;
+  const review = delivery === "review";
+  const [requestedReview, setRequestedReview] = useState(false);
 
   function go(next) {
     clear();
@@ -43,16 +47,21 @@ export default function Auth({
     login: admin ? "Admin login" : "Student login",
     register: "Create an account",
     recover: "Forgot password?",
-    sent: "Reset link requested",
+    sent: requestedReview ? "Request submitted" : "Reset link requested",
   };
   const actions = {
     login: "Log in",
     register: "Create account",
-    recover: "Send reset link",
+    recover: review ? "Request password reset" : "Send reset link",
   };
   let hint = "Use one account to find, request and share notes.";
-  if (step === "recover") hint = "Enter your account email to request a one-time reset link.";
-  else if (step === "sent") hint = "The link expires in 15 minutes.";
+  if (step === "recover") {
+    if (review) hint = "Enter your account email. The admin will review your request before sending a reset link.";
+    else if (delivery === "owner") hint = "Only the site owner can restore administrator access. Contact the owner privately.";
+    else hint = "Enter your account email to request a one-time reset link.";
+  } else if (step === "sent") hint = requestedReview
+    ? "Your password stays the same until you choose a new one."
+    : "The link expires in 15 minutes.";
   else if (admin) hint = "Enter your admin email and password.";
   else if (register) hint = "Choose Buyer, Seller or both with one email.";
   else if (intent === "upload")
@@ -75,6 +84,7 @@ export default function Auth({
     });
     try {
       const result = await api("recover", {email, admin:!!admin});
+      setRequestedReview(!!result.review);
       setStatus(result.message);
       go("sent");
       return true;
@@ -84,7 +94,9 @@ export default function Auth({
     }
   }
 
-  const accountForm = step === "sent" ? (
+  const accountForm = step === "recover" && delivery === "owner" ? (
+    inline && <button onClick={() => go("login")}>Back to login</button>
+  ) : step === "sent" ? (
     <div role="status">
       <p>{status}</p>
       {inline && <button onClick={() => go("login")}>Back to login</button>}

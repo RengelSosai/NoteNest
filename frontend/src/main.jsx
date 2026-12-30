@@ -311,7 +311,7 @@ function App() {
           <button className="primary" onClick={refresh}>Check again</button>
           <details>
             <summary>Admin login</summary>
-            <Auth inline admin error={message} clear={() => notify("")}
+            <Auth inline admin recoveryOptions={data.recovery} error={message} clear={() => notify("")}
               send={send} onLogin={body => send("auth",body,"")} />
           </details>
         </section>
@@ -321,7 +321,7 @@ function App() {
     return (
       <PublicSite
         catalogueVersion={guestVersion}
-        hosted={data.hosted}
+        recovery={data.recovery}
         send={send}
         error={message}
         clear={() => notify("")}
@@ -1442,6 +1442,8 @@ function App() {
     if (tab === "Users")
       view = (
         <UserDirectory
+          resetRequests={data.resetRequests}
+          refresh={refresh}
           users={users}
           adminId={u.id}
           query={userQuery}

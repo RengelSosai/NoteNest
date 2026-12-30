@@ -58,6 +58,8 @@ function Verification({ user }) {
 
 export function UserDirectory({
   users,
+  resetRequests = [],
+  refresh,
   adminId,
   query,
   setQuery,
@@ -77,6 +79,7 @@ export function UserDirectory({
     );
   return (
     <div className="userDirectory">
+      {resetRequests.length > 0 && <RecoveryQueue requests={resetRequests} refresh={refresh} />}
       <div className="directoryTools">
         <label>
           <svg
@@ -453,4 +456,82 @@ export function MemberDetails({ id, readResource, initialRequestId }) {
       )}
     </div>
   );
+}
+
+function RecoveryQueue({requests,refresh}) {
+  const [selected,select] = useState(null);
+  return <section className="resetQueue" aria-label="Password reset requests">
+    <h2>Password reset requests</h2>
+    {requests.map(r => <div key={r.requestId} className="resetEntry">
+      <div>
+        <strong>{r.name}</strong>
+        <p>{r.email}</p>
+        <small>{r.expires > Date.now() ? "Link created" : r.expires ? "Link expired" : "Awaiting review"}
+          {" · "}{new Date(Number(r.createdAt)).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}
+        </small>
+      </div>
+      <button onClick={()=>select(r)}>Review reset</button>
+    </div>)}
+    {selected && <RecoveryReview request={selected} close={()=>{select(null);refresh();}} />}
+  </section>;
+}
+
+function RecoveryReview({request,close}) {
+  const dialog = useRef(null);
+  const [checked,setChecked] = useState(false);
+  const [ticket,setTicket] = useState(null);
+  const [busy,setBusy] = useState(false);
+  const [status,setStatus] = useState("");
+  useEffect(()=>{dialog.current.showModal();},[]);
+  async function review(action) {
+    if (busy) return;
+    setBusy(true);
+    setStatus("");
+    try {
+      const result=await api("admin/recovery",{requestId:request.requestId,action,verified:checked});
+      if (action==="dismiss") { close(); return; }
+      setTicket(result);
+    } catch(e) { setStatus(e.message); }
+    finally { setBusy(false); }
+  }
+  const draft=ticket && "mailto:"+encodeURIComponent(ticket.email).replace("%40","@")+
+    "?subject="+encodeURIComponent("Reset your NoteNest password")+
+    "&body="+encodeURIComponent("Use this one-time link to choose a new NoteNest password within 15 minutes.\n\n"+
+      ticket.link+"\n\nIf you did not request a password reset, ignore this message.");
+  return <dialog ref={dialog} onClose={close} className="requestDialog resetDialog" aria-labelledby="resetTitle">
+    <div className="requestTop">
+      <small>Account recovery</small>
+      <button type="button" disabled={busy} onClick={()=>dialog.current.close()}>Close</button>
+    </div>
+    <h2 id="resetTitle">{ticket ? "Send the reset link" : "Review password reset"}</h2>
+    <strong>{request.name}</strong>
+    <p>{ticket?.email || request.email}</p>
+    {ticket ? <>
+      <p>Send this link only to the address above. It works once and expires at{" "}
+        {new Date(ticket.expires).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}.
+        Closing this window hides the link.</p>
+      <label>Private reset link
+        <input type="text" readOnly onFocus={e=>e.target.select()} value={ticket.link} />
+      </label>
+      <div className="resetActions">
+        <a className="primary" href={draft}>Open email draft</a>
+        <button type="button" onClick={async()=>{
+          try { await navigator.clipboard.writeText(ticket.link); setStatus("Link copied."); }
+          catch { setStatus("Select the link and copy it manually."); }
+        }}>Copy link</button>
+      </div>
+    </> : <>
+      <p>Check the student’s identity independently. Anyone can submit an email address.
+        Creating a new link or dismissing this request cancels any previous link.</p>
+      <label className="resetConfirm">
+        <input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)} />
+        I verified the student’s identity.
+      </label>
+      <div className="resetActions">
+        <button type="button" disabled={!checked || busy} className="primary" onClick={()=>review("issue")}>Create reset link</button>
+        <button type="button" disabled={busy} onClick={()=>review("dismiss")}>Dismiss request</button>
+      </div>
+    </>}
+    {status && <p role="status">{status}</p>}
+  </dialog>;
 }

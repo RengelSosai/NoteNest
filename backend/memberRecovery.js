@@ -2,8 +2,8 @@ const crypto = require("node:crypto");
 const { canonicalEmail, emailIssue, passwordIssue } = require("../shared/accountValidation");
 const { mailer } = require("./mail");
 
-module.exports = ({ app, env, isHosted, one, sql, hash, check, sendMail = mailer(env) }) => {
-  const pending = new Map(), limits = new Map();
+module.exports = ({ app, env, isHosted, one, sql, transaction, notifyAdmins, hash, check, sendMail = mailer(env) }) => {
+  const limits = new Map();
   const local = !isHosted && !sendMail && !env.SMTP_HOST && !env.BREVO_API_KEY &&
     (env.RECOVERY_MODE === "demo" || env.LOCAL_RECOVERY === "1");
   const digest = value => crypto.createHash("sha256").update(value).digest("hex");
@@ -34,32 +34,69 @@ module.exports = ({ app, env, isHosted, one, sql, hash, check, sendMail = mailer
         ["localhost", "127.0.0.1"].includes(url.hostname))) return new URL("/",url);
   }
 
+  const day = 24*60*minute;
+  const origin = resetURL();
+  const direct = !!(origin && (local || sendMail));
+  const options = {
+    student: direct ? (local ? "local" : "email") : "review",
+    admin: direct && (!isHosted || !env.ADMIN_EMAIL?.endsWith(".test"))
+      ? (local ? "local" : "email") : "owner",
+  };
+
+  function makeLink(admin) {
+    check(origin, "Set PUBLIC_APP_URL to the website's HTTPS address before creating a link.", 503);
+    const url = new URL(origin);
+    const token = crypto.randomBytes(32).toString("hex");
+    url.hash = "reset-password?token=" + token + (admin ? "&admin=1" : "");
+    return {link:url.href, digest:digest(token), expires:Date.now()+15*minute};
+  }
+
+  // Keep one row per user. Repeated public requests must never cancel a link
+  // already issued by the administrator or fill their inbox with duplicates.
+  async function record(email, admin, manual) {
+    return transaction(async ({sql,insert,lock}) => {
+      const [account] = await sql(
+        "SELECT id,role,sessionVersion FROM users WHERE email=? AND active=1" + lock,email);
+      if (!account || (admin ? account.role!=="Admin" || email!==canonicalEmail(env.ADMIN_EMAIL)
+                            : !["Buyer","Seller"].includes(account.role))) return;
+      const {id,sessionVersion} = account;
+      if (manual && (await sql(
+        "SELECT id FROM passwordResets WHERE id=? AND sessionVersion=? AND requestId IS NOT NULL AND createdAt>?",
+        id,sessionVersion,Date.now()-day)).length) return;
+      await sql("DELETE FROM passwordResets WHERE id=?",id);
+      if (manual) {
+        await insert("passwordResets",{id,sessionVersion,requestId:crypto.randomUUID()});
+        await notifyAdmins({sql,insert},"password-reset",
+          email + " requested a password reset. Verify the student's identity before creating a link.");
+        return;
+      }
+      const ticket = makeLink(admin);
+      await insert("passwordResets",{id,sessionVersion,digest:ticket.digest,expires:ticket.expires});
+      return ticket;
+    });
+  }
+
   app.post("/api/recover", async (req, res) => {
     const email = canonicalEmail(req.body?.email);
     const admin = req.body?.admin === true;
     const issue = emailIssue(email);
     check(!issue,issue,400);
-    const url = resetURL();
-    check(url && (local || sendMail), "Email recovery is unavailable. Please contact the site administrator.", 503);
+    const mode = admin ? options.admin : options.student;
+    check(mode !== "owner", "Contact the site owner to restore administrator access.", 409);
     limit("send:"+req.ip, 15, 10*minute);
     limit("email:"+email, 1, minute);
-    for (const [key,entry] of pending) if (entry.until <= Date.now()) pending.delete(key);
-    const account = await one("SELECT id,role,sessionVersion FROM users WHERE email=? AND active=1",email);
-    if (account && (account.role === "Admin") === admin && (!admin || email === canonicalEmail(env.ADMIN_EMAIL))) {
-      check(pending.size < 5000, "Please try again later.", 429);
-      for (const [key,entry] of pending) if (entry.id === account.id) pending.delete(key);
-      const token = crypto.randomBytes(32).toString("hex");
-      const key = digest(token);
-      pending.set(key, {...account, until: Date.now()+15*minute});
-      url.hash = "reset-password?token=" + token + (admin ? "&admin=1" : "");
-      if (local) console.log("[Private local reset link] " + url.href);
+    const ticket = await record(email,admin,mode==="review");
+    if (mode==="review") {
+      return res.json({review:true,message:"If this email belongs to an active student account, the admin will review your request. Check that inbox for a link after approval."});
+    }
+    if (ticket) {
+      if (local) console.log("[Private local reset link] " + ticket.link);
       else {
-        // The same response is returned independently of the account and mail provider.
         Promise.resolve().then(() => sendMail(email, "Reset your NoteNest password",
-          "Open this link within 15 minutes to reset your password.\n\n" + url.href +
-          "\n\nIf you did not request this, ignore this email.")).catch(() => {
-          pending.delete(key);
+          "Open this link within 15 minutes to reset your password.\n\n" + ticket.link +
+          "\n\nIf you did not request this, ignore this email.")).catch(async () => {
           console.error("Password reset email delivery failed.");
+          await sql("DELETE FROM passwordResets WHERE digest=?",ticket.digest).catch(()=>{});
         });
       }
     }
@@ -67,24 +104,64 @@ module.exports = ({ app, env, isHosted, one, sql, hash, check, sendMail = mailer
       : "If your account exists, check your inbox and spam folder for a reset link."});
   });
 
+  const openRequests = ` FROM passwordResets p JOIN users u ON p.id=u.id
+    WHERE p.requestId IS NOT NULL AND p.sessionVersion=u.sessionVersion
+    AND u.active=1 AND u.role IN ('Buyer','Seller') AND p.createdAt>?`;
+  async function requests() {
+    return sql("SELECT p.requestId,p.createdAt,p.expires,u.name,u.email" +
+      openRequests + " ORDER BY p.createdAt DESC",Date.now()-day);
+  }
+
+  // Only the signed-in reviewer may see a newly generated URL. Neither the
+  // notification nor the dashboard stores it. It never goes to the requester.
+  app.post("/api/admin/recovery", async (req,res) => {
+    check(req.user?.role==="Admin");
+    const {requestId,action,verified} = req.body || {};
+    check(typeof requestId==="string" && requestId.length===36 &&
+      (action==="dismiss" || (action==="issue" && verified===true)),
+      "Verify the student's identity first.",400);
+    const result = await transaction(async ({sql,lock}) => {
+      const [entry] = await sql("SELECT p.id,u.email" + openRequests + " AND p.requestId=?" + lock,
+        Date.now()-day,requestId);
+      check(entry,"This request is closed or expired. Refresh Users.",409);
+      if (action==="dismiss") {
+        await sql("DELETE FROM passwordResets WHERE id=?",entry.id);
+        return {message:"Password reset request closed."};
+      }
+      const ticket = makeLink(false);
+      await sql("UPDATE passwordResets SET digest=?,expires=? WHERE id=?",
+        ticket.digest,ticket.expires,entry.id);
+      return {link:ticket.link,expires:ticket.expires,email:entry.email};
+    });
+    res.json(result);
+  });
+
   app.post("/api/reset", async (req, res) => {
     limit("reset:"+req.ip, 30, 10*minute);
     const {token,password,admin} = req.body || {};
-    check(typeof token === "string" && /^[a-f0-9]{64}$/.test(token), expired, 400);
-    const key = digest(token), entry = pending.get(key);
-    check(entry && entry.until > Date.now() && (entry.role === "Admin") === (admin === true), expired, 400);
-    const account = await one("SELECT email FROM users WHERE id=? AND active=1 AND sessionVersion=? AND role=?",
-      entry.id, entry.sessionVersion, entry.role);
-    check(account, expired, 400);
+    check(typeof token==="string" && /^[a-f0-9]{64}$/.test(token),expired,400);
+    const key = digest(token);
+    const account = await one(`SELECT u.id,u.email,u.sessionVersion,u.role
+      FROM users u JOIN passwordResets p ON u.id=p.id
+      WHERE p.digest=? AND p.expires>? AND u.active=1 AND u.sessionVersion=p.sessionVersion`,
+      key,Date.now());
+    check(account && (account.role==="Admin")===(admin===true),expired,400);
     const issue = passwordIssue(password,true,account.email);
     check(!issue,issue,400);
     const encoded = await hash(password);
-    check(pending.get(key) === entry && entry.until > Date.now(), expired, 400);
-    pending.delete(key);
-    const changed = await sql("UPDATE users SET password=?,sessionVersion=sessionVersion+1 WHERE id=? AND sessionVersion=? AND active=1 AND role=?",
-      encoded, entry.id, entry.sessionVersion, entry.role);
-    check((changed.affectedRows ?? changed.changes) === 1, expired, 400);
-    await req.session.revoke(entry.id);
+    // Recheck expiry and session version after hashing. Claim the token and
+    // change the password in one transaction, including concurrent submissions.
+    await transaction(async ({sql,lock}) => {
+      const [current]=await sql("SELECT id FROM users WHERE id=? AND active=1 AND sessionVersion=?"+lock,
+        account.id,account.sessionVersion);
+      check(current,expired,400);
+      const used = await sql("DELETE FROM passwordResets WHERE id=? AND digest=? AND expires>?",
+        account.id,key,Date.now());
+      check((used.affectedRows ?? used.changes)===1,expired,400);
+      await sql("UPDATE users SET password=?,sessionVersion=sessionVersion+1 WHERE id=?",encoded,account.id);
+    });
+    await req.session.revoke(account.id);
     res.json({message:"Password reset. Log in with your new password."});
   });
+  return {options,requests};
 };

@@ -1,4 +1,5 @@
 const columns = {
+  passwordResets: "sessionVersion INT NOT NULL,requestId VARCHAR(36) UNIQUE,digest CHAR(64) UNIQUE,expires BIGINT",
   identityDeletions: "fileKey VARCHAR(100) NOT NULL UNIQUE,attempts INT NOT NULL DEFAULT 0,retryAt BIGINT NOT NULL",
   activityLog: "subjectId VARCHAR(36) NOT NULL,category VARCHAR(20) NOT NULL,summary TEXT NOT NULL",
   approvalLog: "subjectId VARCHAR(36),sellerName VARCHAR(100),category VARCHAR(40),title VARCHAR(180),outcome VARCHAR(12),reason TEXT,submittedAt BIGINT,decidedAt BIGINT,reviewerId VARCHAR(36),reviewerName VARCHAR(100),reviewerEmail VARCHAR(190),legacy INT DEFAULT 0",

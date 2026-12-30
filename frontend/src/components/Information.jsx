@@ -69,7 +69,7 @@ function About() {
       <p>
         Choose Buyer, Seller or both with one email. Add a second role later in
         Profile. To publish, check your full name in Profile, then submit a
-        registration number and a fictional student ID from Seller verification.
+        registration number and a student ID in Seller verification.
         A local check flags possible ID mismatches for review. An Admin compares
         the name and number with the ID, then approves or gives a reason for
         rejection. The ID file is deleted after the decision.
