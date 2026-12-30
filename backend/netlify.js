@@ -18,6 +18,7 @@ module.exports=async function hostedApp({connectionString,samples,env}) {
       RECOVERY_MODE:"email",
     },undefined,{
       database:db, files:require("./storage/postgres")(db.sql), apiOnly:true,
+      demoRegister:require("../database/demoStudents.json"),
       sessions:require("./hostedSessions")(db.sql),
       sanitize,
     });

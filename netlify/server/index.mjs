@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { getConnectionString } from "@netlify/database";
 import { onShutdown } from "@netlify/server";
-import hostedApp from "../../backend/netlify.js";
+import hostedApp from "./runtime.cjs";
 import samples from "./course-pack.json" with {type:"json"};
 
 let ready;

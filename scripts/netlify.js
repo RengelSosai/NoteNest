@@ -39,6 +39,13 @@ async function main() {
     define:{"process.env.NOTENEST_HOSTED":JSON.stringify("1")}});
   for(const name of ["build/pdf.min.mjs","build/pdf.worker.min.mjs","standard_fonts","cmaps","iccs","wasm","LICENSE"])
     await fs.cp("node_modules/pdfjs-dist/"+name,"dist/pdfjs/"+name,{recursive:true});
+  // The Server runtime does not install optional or dynamic CommonJS imports.
+  // Include all application dependencies except the unused local/MySQL/S3 adapters.
+  await build({
+    entryPoints:["backend/netlify.js"],bundle:true,platform:"node",target:"node24",
+    format:"cjs",outfile:"netlify/server/runtime.cjs",
+    external:["pg-native","mysql2/promise","@aws-sdk/*","pdfjs-dist/package.json","./partial.mjs"],
+  });
   await packCourses();
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1});

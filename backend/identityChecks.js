@@ -57,7 +57,7 @@ async function readText(buffer, type) {
 async function checkRegister(filename, member) {
   if (!filename) return "manual";
   try {
-    const rows = JSON.parse(
+    const rows = Array.isArray(filename) ? filename : JSON.parse(
       (await require("node:fs/promises").readFile(filename, "utf8")).replace(
         /^\uFEFF/,
         "",
