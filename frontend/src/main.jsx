@@ -556,7 +556,7 @@ function App() {
       undefined,
       "Added LKR " +
         amount.toLocaleString("en-US") +
-        " in demo funds. No real payment was made.",
+        " to your NoteNest balance.",
     );
   const ordered = new Set(listings.filter((x) => x.purchased).map((x) => x.id));
   const bookmarked = new Set(saved.map((s) => s.listing));
@@ -762,7 +762,7 @@ function App() {
           )}
           {!!x.purchased && buyer && !own && (
             <p className="unlocked">
-              {x.price ? "Simulated purchase complete · " : "Free · "}
+              {x.price ? "Purchase complete · " : "Free · "}
               {x.pickup ? "Pickup saved in Library" : "Full PDF unlocked"}
             </p>
           )}
@@ -1114,7 +1114,7 @@ function App() {
             ["Downloads", mine.reduce((a, x) => a + x.downloads, 0)],
             ["Orders", orders.length],
             [
-              "Seller demo balance",
+              "Seller balance",
               "LKR " + u.wallet.available.toLocaleString("en-US"),
             ],
           ].map(([k, v]) => (
@@ -1293,15 +1293,15 @@ function App() {
                 {libraryTab === "Free"
                   ? "Free downloads and PDFs you add to your library appear here."
                   : libraryTab === "Purchased"
-                    ? "Your simulated purchases will appear here."
-                    : "Download a free PDF or complete a simulated purchase to build your library."}
+                    ? "Your purchases will appear here."
+                    : "Download a free PDF or complete a purchase to build your library."}
               </p>
             )}
             {selected.map((o) => (
               <article className="resourceCard" key={o.id}>
                 <div>
                   <small>
-                    {o.amount ? "Simulated purchase" : "Free resource"} ·{" "}
+                    {o.amount ? "Purchase" : "Free resource"} ·{" "}
                     {new Date(o.createdAt).toLocaleDateString()}
                   </small>
                   <h3>{o.title}</h3>

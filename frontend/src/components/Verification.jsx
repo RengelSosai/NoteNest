@@ -451,7 +451,7 @@ function IdentityResults({ result }) {
       <p>
         {result.register === "matched"
           ? result.demoRegister
-            ? "The built-in list is for testing. Verify these details independently."
+            ? "Verify the name and number independently using a trusted record."
             : "Name and number match the private student list."
           : "Check the student record manually."}
       </p>

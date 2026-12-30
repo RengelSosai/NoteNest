@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import api from "../api";
+import {OtherRecovery} from "./RecoveryKey";
 import { Field, Form } from "./Common";
 import {
   FieldIcon,
@@ -47,6 +48,7 @@ export default function Auth({
     login: admin ? "Admin login" : "Student login",
     register: "Create an account",
     recover: "Forgot password?",
+    other: "Account recovery",
     sent: requestedReview ? "Request submitted" : "Reset link requested",
   };
   const actions = {
@@ -55,9 +57,10 @@ export default function Auth({
     recover: review ? "Request password reset" : "Send reset link",
   };
   let hint = "Use one account to find, request and share notes.";
-  if (step === "recover") {
+  if (step === "other") hint = "Choose another way to recover your account.";
+  else if (step === "recover") {
     if (review) hint = "Enter your account email. The admin will review your request before sending a reset link.";
-    else if (delivery === "owner") hint = "Only the site owner can restore administrator access. Contact the owner privately.";
+    else if (delivery === "owner") hint = "Use a saved recovery passkey or contact the site owner for help.";
     else hint = "Enter your account email to request a one-time reset link.";
   } else if (step === "sent") hint = requestedReview
     ? "Your password stays the same until you choose a new one."
@@ -67,7 +70,7 @@ export default function Auth({
   else if (intent === "upload")
     hint = "Log in to upload notes. Selling requires student ID verification.";
   else if (intent === "buy")
-    hint = "Continue to simulated checkout. No real payment will be taken.";
+    hint = "Log in to check out with your NoteNest balance.";
   else if (intent === "request")
     hint = "Log in to finish your request. Requesting notes is free.";
   else if (intent === "resource")
@@ -94,7 +97,9 @@ export default function Auth({
     }
   }
 
-  const accountForm = step === "recover" && delivery === "owner" ? (
+  const accountForm = step === "other" ? (
+    <OtherRecovery enabled={recoveryOptions?.passkey} admin={admin} back={()=>go("login")}/>
+  ) : step === "recover" && delivery === "owner" ? (
     inline && <button onClick={() => go("login")}>Back to login</button>
   ) : step === "sent" ? (
     <div role="status">
@@ -185,7 +190,12 @@ export default function Auth({
       {inline && recovery && <button type="button" onClick={() => go("login")}>Back to login</button>}
     </Form>
   );
-  if (inline) return <><p>{hint}</p>{accountForm}</>;
+  const alternative = step==="recover" || step==="sent" ?
+    <button type="button" className="textAction recoveryAlternative" onClick={()=>go("other")}>
+      {admin ? "Other recovery options" : "Can’t access your email?"}
+    </button> : step==="other" ?
+    <button type="button" className="textAction recoveryAlternative" onClick={()=>go("recover")}>Back to password recovery</button> : null;
+  if (inline) return <><p>{hint}</p>{accountForm}{alternative}</>;
   return (
     <main className="loginPage">
       <div className="loginPanel">
@@ -205,6 +215,7 @@ export default function Auth({
           </div>
         )}
         {accountForm}
+        {alternative}
         {login ? (
           !admin && (
             <p className="loginFooter">

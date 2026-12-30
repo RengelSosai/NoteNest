@@ -420,7 +420,7 @@ export function MemberDetails({ id, readResource, initialRequestId }) {
         <Activity
           title="Buyer activity"
           returnIndex={requests.findIndex((r) => r.id === initialRequestId)}
-          totalLabel="Simulated spend"
+          totalLabel="Total spent"
           orders={bought}
           categories={[
             [
@@ -438,7 +438,7 @@ export function MemberDetails({ id, readResource, initialRequestId }) {
         />
         <Activity
           title="Seller activity"
-          totalLabel="Simulated earnings"
+          totalLabel="Total earned"
           orders={sold}
           categories={[
             ["Listings", listings, "No current listings."],

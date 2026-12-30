@@ -32,7 +32,7 @@ module.exports = async function mockCheckout({
   check(
     x.price === 0 ||
       (typeof b.method === "string" && Object.hasOwn(methods, b.method)),
-    "Choose a simulated payment method.",
+    "Choose a payment method.",
     400,
   );
   // Take names, module and price from the database, never the checkout form.
@@ -66,7 +66,7 @@ module.exports = async function mockCheckout({
     const funds = await balance(sql, u.id, "Buyer");
     check(
       funds.available >= x.price,
-      "Insufficient demo funds. Add demo funds before confirming.",
+      "Insufficient funds. Add funds before confirming.",
       409,
     );
     const earnings = await balance(sql, x.owner, "Seller");
@@ -121,7 +121,7 @@ module.exports = async function mockCheckout({
     await insert("alerts", {
       recipient: x.owner,
       message: x.price
-        ? "Demo payment received · LKR " + x.price + " · " + x.title
+        ? "Payment received · LKR " + x.price + " · " + x.title
         : "Added to a free library · " + x.title,
     });
   return transactionId;

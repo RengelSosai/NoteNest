@@ -167,7 +167,7 @@ export function ResourceReviews({
           ) : (
             <p>
               Students can review after downloading a free PDF while signed in
-              or completing a simulated purchase.
+              or completing a purchase.
               {buyer && !Number(item.price) && item.kind !== "Book" && (
                 <button onClick={() => reload((n) => n + 1)}>
                   Check download
@@ -238,7 +238,7 @@ export function AdminAnalytics({ data }) {
           Total downloads<b>{fmt(downloads)}</b>
         </div>
         <div>
-          Simulated revenue<b>{cash(revenue)}</b>
+          Total sales<b>{cash(revenue)}</b>
         </div>
       </div>
       <div className="chartGrid">
@@ -267,7 +267,7 @@ export function AdminAnalytics({ data }) {
             metric="members"
           />
           <Trend
-            title="Simulated sales (LKR)"
+            title="Sales (LKR)"
             months={months}
             metric="revenue"
           />
@@ -276,7 +276,6 @@ export function AdminAnalytics({ data }) {
       <p>
         Totals cover all time. Each student account counts once, even with both
         roles. Monthly charts show the last six months including this month.
-        Sales use demo funds.
       </p>
     </div>
   );

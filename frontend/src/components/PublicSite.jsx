@@ -168,7 +168,7 @@ function Home({ modules }) {
             <h3>Build your library</h3>
             <p>
               Preview notes and download free PDFs as a guest. Log in to keep a
-              library or try simulated checkout for paid materials.
+              library or buy resources with your NoteNest balance.
             </p>
           </li>
           <li>

@@ -1,0 +1,4 @@
+CREATE TABLE recoveryKeys (
+  id VARCHAR(36) PRIMARY KEY, createdAt BIGINT NOT NULL,
+  sessionVersion INT NOT NULL,keyDigest CHAR(64) NOT NULL UNIQUE,publicKey TEXT NOT NULL,counter BIGINT NOT NULL
+);

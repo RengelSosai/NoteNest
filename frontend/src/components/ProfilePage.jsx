@@ -1,3 +1,4 @@
+import { RecoveryKeySetting } from "./RecoveryKey";
 import { AddRole } from "./Access";
 import React, { useRef, useState } from "react";
 import faculties from "../../../database/faculties.json";
@@ -401,6 +402,11 @@ export default function ProfilePage({
           <Setting title="Change password" icon="password">
             <ChangePassword email={user.email} send={send} />
           </Setting>
+          {typeof user.passkey==="boolean" && (
+            <Setting title="Recovery passkey" icon="password" status={user.passkey?"Enabled":undefined}>
+              <RecoveryKeySetting enabled={user.passkey} send={send}/>
+            </Setting>
+          )}
           {member && (
             <>
               {user.access !== "Both" && <AddRole user={user} send={send} />}

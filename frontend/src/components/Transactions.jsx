@@ -43,9 +43,9 @@ function Icon({ name }) {
   );
 }
 const descriptions = {
-  card: "Simulate a card payment without entering a card number.",
-  wallet: "Simulate approval from a mobile wallet.",
-  bank: "Simulate a transfer without signing in to a bank.",
+  card: "No card number required.",
+  wallet: "No wallet sign-in required.",
+  bank: "No bank details required.",
 };
 function DemoFunds({ addFunds, needed = 0 }) {
   const [amount, amountChanged] = useState(needed || "");
@@ -55,9 +55,9 @@ function DemoFunds({ addFunds, needed = 0 }) {
     Number.isInteger(Number(amount)) && amount > 0 && amount <= 1000000;
   return (
     <details className="demoTopup" open={needed > 0 || undefined}>
-      <summary>Add demo funds</summary>
+      <summary>Add funds</summary>
       <p>
-        This only changes your NoteNest test balance. You will never be charged.
+        Funds can only be used on NoteNest.
       </p>
       <form
         onSubmit={async (e) => {
@@ -90,7 +90,7 @@ function DemoFunds({ addFunds, needed = 0 }) {
           />
         </label>
         <button type="submit" disabled={pending || !canAdd}>
-          {pending ? "Adding…" : "Confirm demo top-up"}
+          {pending ? "Adding…" : "Confirm top-up"}
         </button>
       </form>
     </details>
@@ -113,12 +113,12 @@ export function CheckoutPage({
   return (
     <div className="paymentPage">
       <div className="paymentIntro">
-        <span>Simulation</span> No real money will be charged. You won’t need
-        any bank or card details.
+        <span>NoteNest balance</span> All methods use your NoteNest balance.
+        Your bank or card won’t be charged.
       </div>
       {!enough && (
         <div className="needFunds" role="status">
-          <b>Insufficient demo funds</b>
+          <b>Insufficient funds</b>
           <p>
             Your balance is {money(wallet.available)}. Add at least{" "}
             {money(-remaining)} to pay for this resource.
@@ -201,7 +201,7 @@ export function CheckoutPage({
           </dl>
           <div className="transferPreview" aria-live="polite">
             <div>
-              <span>Buyer demo balance</span>
+              <span>Buyer balance</span>
               <strong>{money(wallet.available)}</strong>
             </div>
             <div>
@@ -214,7 +214,7 @@ export function CheckoutPage({
             </div>
           </div>
           <button className="primary" disabled={busy || !method || !enough}>
-            {busy ? "Recording purchase…" : "Confirm simulated purchase"}
+            {busy ? "Recording purchase…" : "Confirm purchase"}
           </button>
           <button
             className="cancelPay"
@@ -275,7 +275,7 @@ export function Transactions({
               <Icon name="wallet" />
             </span>
             <div>
-              <b>{buyer ? "Buyer demo balance" : "Seller demo balance"}</b>
+              <b>{buyer ? "Buyer balance" : "Seller balance"}</b>
               <strong>{money(wallet.available)}</strong>
             </div>
             <button type="button" onClick={reload}>
@@ -286,7 +286,7 @@ export function Transactions({
             <>
               <p>
                 {wallet.opening === 0 && wallet.added === 0 ? (
-                  "Add demo funds when you want to buy a paid resource. Free PDFs need no funds."
+                  "Add funds when you want to buy a paid resource. Free PDFs need no funds."
                 ) : (
                   <>
                     Added {money(wallet.added)} · Spent {money(wallet.spent)}
@@ -297,7 +297,7 @@ export function Transactions({
             </>
           ) : (
             <p>
-              New demo payments go here in full. These funds have no cash value.
+              Sales are credited to your NoteNest balance. Funds cannot be withdrawn.
             </p>
           )}
         </div>
@@ -314,16 +314,16 @@ export function Transactions({
           <p>
             {buyer
               ? "Paid orders and receipts appear here. Free resources stay in Library."
-              : "Review completed demo orders and free library additions."}
+              : "Review completed orders and free library additions."}
           </p>
         </div>
         <div>
           <span>
             {seller
-              ? "Simulated sales"
+              ? "Sales"
               : buyer
-                ? "Simulated spending"
-                : "Simulated total"}
+                ? "Total spent"
+                : "Total"}
           </span>
           <strong>{money(total)}</strong>
         </div>
@@ -405,7 +405,7 @@ export function Transactions({
                           ? "Received from " + o.buyerName
                           : "Transfer complete"
                       : o.amount
-                        ? "Earlier simulated order"
+                        ? "Earlier order"
                         : "No payment"}
                   </span>
                 </div>
@@ -435,13 +435,13 @@ export function Receipt({ order, listing, role, open, download, goto }) {
         <div className="receiptSeal">
           <Icon name="check" />
         </div>
-        <h2>{paid ? "Simulated payment complete" : "Free library addition"}</h2>
+        <h2>{paid ? "Purchase complete" : "Free library addition"}</h2>
         <p>
           {paid
             ? order.transferAt
               ? money(order.amount) +
-                " in demo funds transferred. No real money was charged."
-              : "Simulated purchase. No real money was charged."
+                " transferred between NoteNest balances."
+              : "Saved to your purchase history."
             : "This resource is free."}
         </p>
         <div className="receiptResource">
@@ -483,7 +483,7 @@ export function Receipt({ order, listing, role, open, download, goto }) {
         </dl>
         {order.transferAt && (
           <div className="transferPreview receiptTransfer">
-            <b>Demo transfer completed</b>
+            <b>Balance transfer completed</b>
             <p>
               {order.buyerName} → {order.sellerName} · {money(order.amount)}
             </p>

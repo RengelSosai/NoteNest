@@ -78,22 +78,21 @@ function About() {
         Past papers and ICA papers go through a separate permission review, even
         for verified sellers.
       </p>
-      <h2>Simulated checkout</h2>
+      <h2>Checkout</h2>
       <p>
-        New buyers start at LKR 0. Use <strong>Add demo funds</strong> in
+        New buyers start at LKR 0. Use <strong>Add funds</strong> in
         Transactions or at checkout to choose an amount. A confirmed purchase
-        moves that price from the buyer’s demo balance to the seller’s. Sellers
-        can check their earnings in Sales. Demo funds have no cash value.
+        moves that price from the buyer’s balance to the seller’s. Sellers
+        can check their earnings in Sales. Funds stay within NoteNest.
       </p>
       <p className="infoHighlight">
         For a free PDF, choose <strong>Download PDF</strong> directly. For a
         signed-in buyer, the download also appears in My Library. For a paid
-        resource, choose <strong>Buy</strong> and select a simulated card,
+        resource, choose <strong>Buy</strong> and select a card,
         mobile wallet or bank transfer. Check the total in Sri Lankan rupees
-        (LKR) and select <strong>Confirm simulated purchase</strong>. Your
+        (LKR) and select <strong>Confirm purchase</strong>. Your
         receipt appears in Transactions and your purchase is added to Library.
-        Cancelling creates no order. No real money changes hands, and no banking
-        details are collected.
+        Cancelling creates no order. NoteNest does not collect banking details.
       </p>
     </>
   );

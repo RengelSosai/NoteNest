@@ -1,4 +1,9 @@
 -- Select an empty NoteNest database before running. The app also creates these tables on startup.
+CREATE TABLE IF NOT EXISTS recoveryKeys (
+  id VARCHAR(36) PRIMARY KEY, createdAt BIGINT NOT NULL,
+  sessionVersion INT NOT NULL,keyDigest CHAR(64) NOT NULL UNIQUE,publicKey TEXT NOT NULL,counter BIGINT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS passwordResets (
   id VARCHAR(36) PRIMARY KEY, createdAt BIGINT NOT NULL,
   sessionVersion INT NOT NULL,requestId VARCHAR(36) UNIQUE,digest CHAR(64) UNIQUE,expires BIGINT

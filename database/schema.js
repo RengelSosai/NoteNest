@@ -1,4 +1,5 @@
 const columns = {
+  recoveryKeys: "sessionVersion INT NOT NULL,keyDigest CHAR(64) NOT NULL UNIQUE,publicKey TEXT NOT NULL,counter BIGINT NOT NULL",
   passwordResets: "sessionVersion INT NOT NULL,requestId VARCHAR(36) UNIQUE,digest CHAR(64) UNIQUE,expires BIGINT",
   identityDeletions: "fileKey VARCHAR(100) NOT NULL UNIQUE,attempts INT NOT NULL DEFAULT 0,retryAt BIGINT NOT NULL",
   activityLog: "subjectId VARCHAR(36) NOT NULL,category VARCHAR(20) NOT NULL,summary TEXT NOT NULL",

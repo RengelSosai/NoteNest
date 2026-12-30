@@ -18,6 +18,8 @@
     "@napi-rs/canvas": "1.2.1",
     "@netlify/database": "2.0.6",
     "@netlify/server": "0.2.4",
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.1",
     "express": "5.2.1",
     "formidable": "3.5.4",
     "jpeg-js": "0.4.4",

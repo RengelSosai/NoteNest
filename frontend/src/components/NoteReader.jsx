@@ -370,7 +370,7 @@ export function PreviewHint({ count }) {
     count === 2 ? "Page 1 of 2" : count > 2 ? "Pages 1–2 of " + count : "Up to two pages";
   return <p className="previewHint">
     <strong>Free preview · {sample}</strong><br />
-    Complete simulated checkout to read and download the full PDF. No real money is charged.
+    Complete checkout to read and download the full PDF.
   </p>;
 }
 

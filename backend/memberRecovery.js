@@ -37,7 +37,9 @@ module.exports = ({ app, env, isHosted, one, sql, transaction, notifyAdmins, has
   const day = 24*60*minute;
   const origin = resetURL();
   const direct = !!(origin && (local || sendMail));
+  require("./recoveryKey")({app,origin,one,transaction,check,hash,limit});
   const options = {
+    passkey:!!origin,
     student: direct ? (local ? "local" : "email") : "review",
     admin: direct && (!isHosted || !env.ADMIN_EMAIL?.endsWith(".test"))
       ? (local ? "local" : "email") : "owner",
@@ -56,11 +58,11 @@ module.exports = ({ app, env, isHosted, one, sql, transaction, notifyAdmins, has
   async function record(email, admin, manual) {
     return transaction(async ({sql,insert,lock}) => {
       const [account] = await sql(
-        "SELECT id,role,sessionVersion FROM users WHERE email=? AND active=1" + lock,email);
+        "SELECT id,email,role,sessionVersion FROM users WHERE email=? AND active=1" + lock,email);
       if (!account || (admin ? account.role!=="Admin" || email!==canonicalEmail(env.ADMIN_EMAIL)
                             : !["Buyer","Seller"].includes(account.role))) return;
       const {id,sessionVersion} = account;
-      if (manual && (await sql(
+      if ((await sql(
         "SELECT id FROM passwordResets WHERE id=? AND sessionVersion=? AND requestId IS NOT NULL AND createdAt>?",
         id,sessionVersion,Date.now()-day)).length) return;
       await sql("DELETE FROM passwordResets WHERE id=?",id);
@@ -72,7 +74,7 @@ module.exports = ({ app, env, isHosted, one, sql, transaction, notifyAdmins, has
       }
       const ticket = makeLink(admin);
       await insert("passwordResets",{id,sessionVersion,digest:ticket.digest,expires:ticket.expires});
-      return ticket;
+      return {...ticket,email:account.email};
     });
   }
 
@@ -92,16 +94,26 @@ module.exports = ({ app, env, isHosted, one, sql, transaction, notifyAdmins, has
     if (ticket) {
       if (local) console.log("[Private local reset link] " + ticket.link);
       else {
-        Promise.resolve().then(() => sendMail(email, "Reset your NoteNest password",
+        Promise.resolve().then(() => sendMail(ticket.email, "Reset your NoteNest password",
           "Open this link within 15 minutes to reset your password.\n\n" + ticket.link +
           "\n\nIf you did not request this, ignore this email.")).catch(async () => {
           console.error("Password reset email delivery failed.");
-          await sql("DELETE FROM passwordResets WHERE digest=?",ticket.digest).catch(()=>{});
+          // Do not reopen an expired request or invalidate a newer link.
+          await transaction(async tx=>{
+            if (admin) return tx.sql("DELETE FROM passwordResets WHERE digest=?",ticket.digest);
+            const changed = await tx.sql(
+              "UPDATE passwordResets SET requestId=?,digest=NULL,expires=NULL WHERE digest=? AND expires>?",
+              crypto.randomUUID(),ticket.digest,Date.now());
+            if ((changed.affectedRows ?? changed.changes)===1) {
+              await notifyAdmins(tx,"password-reset",
+                "Email delivery failed for "+ticket.email+". Review the reset request and send a new link privately.");
+            }
+          }).catch(()=>console.error("Could not record password recovery failure."));
         });
       }
     }
     res.json({local, message:local ? "Open the private reset link in the terminal running NoteNest."
-      : "If your account exists, check your inbox and spam folder for a reset link."});
+      : "Check your inbox and spam folder. If delivery fails, the admin can review your request."});
   });
 
   const openRequests = ` FROM passwordResets p JOIN users u ON p.id=u.id

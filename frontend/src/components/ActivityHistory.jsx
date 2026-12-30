@@ -67,7 +67,7 @@ function records(data, published) {
     },"Report submitted"));
   } else if (role === "Buyer") {
     for (const t of activity.topups) payments.push({
-      id:t.id,title:"Demo funds added",time:t.createdAt,status:"Top-up",amount:"+ " + money(t.amount),
+      id:t.id,title:"Funds added",time:t.createdAt,status:"Top-up",amount:"+ " + money(t.amount),
       detail:"New balance · " + money(t.buyerAfter),
     });
     result.Requests = activity.records.map(r=>{
@@ -149,7 +149,7 @@ export default function ActivityHistory({data, initial, open, select, published}
       </div> : <>
         <div className="activityCaption">
           <h2>{active} <span aria-live="polite">({found.length})</span></h2>
-          <span>Newest first{["Transactions","Sales"].includes(active) && " · Demo payments"}</span>
+          <span>Newest first</span>
         </div>
         <ol className="activityList">
           {found.slice(0,limit).map(r=><li key={active+":"+r.id}>

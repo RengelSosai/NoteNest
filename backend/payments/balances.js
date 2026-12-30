@@ -45,7 +45,7 @@ async function addFunds({ sql, insert, lock }, user, body, check) {
   const current = await balance(sql, user.id, "Buyer");
   check(
     current.available + body.amount <= 10000000,
-    "The demo balance limit is LKR 10,000,000.",
+    "The balance limit is LKR 10,000,000.",
     400,
   );
   await insert("demoTopups", {

@@ -147,13 +147,19 @@ async function create(env = process.env, recognize = readText, services = {}) {
     for (const {id: recipient} of admins)
       await insert("alerts", {recipient, kind, message});
   }
-  const memberAlerts = ({id, role}) =>
-    sql(
+  const memberAlerts = async ({id, role}) => {
+    const alerts = await sql(
       `SELECT id,recipient,message,kind,createdAt,readAt,
        ${role === "Buyer" ? "listingId" : "NULL AS listingId"}
        FROM alerts WHERE recipient=? ORDER BY createdAt DESC, id DESC`,
       id,
     );
+    for (const alert of alerts) {
+      if (!alert.kind && alert.message?.startsWith("Demo payment received · LKR "))
+        alert.message = alert.message.slice(5).replace(/^payment/,"Payment");
+    }
+    return alerts;
+  };
   if (env.ADMIN_EMAIL && (env.ADMIN_PASSWORD || env.NOTENEST_ADMIN_HASH)) {
     const email = canonicalEmail(env.ADMIN_EMAIL);
     const owner = await one("SELECT id,role FROM users WHERE email=?",email);
@@ -202,7 +208,7 @@ async function create(env = process.env, recognize = readText, services = {}) {
       const route = req.path.toLowerCase().replace(/\/+$/, "");
       const adminLogin = route === "/auth" && req.body?.role === "Admin" && !req.body.register;
       const allowed = ["/maintenance", "/logout", "/state"].includes(route) ||
-        adminLogin || (["/recover","/reset"].includes(route) && req.body?.admin === true) || (req.user?.role === "Admin" && !["/auth", "/recover", "/reset"].includes(route));
+        adminLogin || (["/recover","/reset","/passkey/start","/passkey/reset"].includes(route) && req.body?.admin === true) || (req.user?.role === "Admin" && !["/auth", "/recover", "/reset"].includes(route));
       check(allowed, "Website is in maintenance mode. Please try again later.", 503);
     }
     if (isMember(req.user?.role)) {
@@ -332,6 +338,9 @@ async function create(env = process.env, recognize = readText, services = {}) {
     const admin = u.role === "Admin";
     u.photo = (await one("SELECT photo FROM avatars WHERE id=?", u.id))?.photo;
     u.profile = await profiles.get(u);
+    if (recovery.options.passkey) {
+      u.passkey = !!(await one("SELECT id FROM recoveryKeys WHERE id=? AND sessionVersion=?",u.id,req.session.version));
+    }
     if (!admin) u.wallet = await balance(sql, u.id, u.role);
     const out = {
       catalogueVersion, requestVersion,

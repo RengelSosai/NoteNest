@@ -828,3 +828,25 @@
 @media(prefers-reduced-motion:reduce) {
  .loginPortrait .faceEyes {display:none;}
 }
+.loginPanel .recoveryAlternative { display: block; margin: 8px auto 0; }
+.otherRecovery .useKey {
+  width: 100%; display:flex; align-items:center; justify-content:center; gap:8px;
+  margin: 8px 0; border:1px solid var(--brand); border-radius:12px; min-height:48px;
+}
+.otherRecovery p { font-size: .92rem; margin: 5px 0 14px; }
+.mailProviders { border-radius:14px; padding:16px; background:var(--wash); margin:20px 0; }
+.providerLinks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.mailProviders .providerLinks a {
+  display:flex; align-items:center; gap:10px; padding:11px 12px; min-height:48px;
+  border:1px solid var(--border); border-radius:10px; background:var(--card);
+  color:var(--ink); font-weight:600; font-size:0.95rem; text-decoration:none;
+}
+.providerLinks svg { flex-shrink:0; width:22px; height:22px; }
+.mailProviders .providerLinks a:hover, .mailProviders .providerLinks a:focus-visible {
+  border-color:var(--brand); box-shadow:0 2px 6px var(--shadow);
+}
+@media(max-width:420px) {
+  .mailProviders .providerLinks a { padding:10px 8px; gap:7px; font-size:0.9rem; }
+  .mailProviders { padding:12px; }
+}
+@media(max-width:345px) { .providerLinks { grid-template-columns:1fr; } }

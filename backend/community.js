@@ -51,7 +51,7 @@ async function saveReview({ sql, insert, lock }, user, body, check) {
   );
   check(
     listing && (await eligible(sql, user, listing)),
-    "Download this free PDF while signed in or complete a simulated purchase before reviewing.",
+    "Download this free PDF while signed in or complete a purchase before reviewing.",
   );
   const { stars, comment = "" } = body;
   check(

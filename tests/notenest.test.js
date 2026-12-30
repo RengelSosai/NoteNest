@@ -132,7 +132,7 @@ test("Hosted mode requires HTTPS, disables terminal recovery and keeps private f
   assert.equal(body.local,undefined);
   assert.doesNotMatch(body.message,/terminal|token=|localhost/);
   const guest=await secure(request(app).get("/api/state"));
-  assert.deepEqual(guest.body.recovery,{student:"review",admin:"owner"});
+  assert.deepEqual(guest.body.recovery,{student:"review",admin:"owner",passkey:true});
 });
 
 test("Seller ID is checked, approved and removed. A targeted upload reaches the requesting buyer only",async t=>{
@@ -280,4 +280,50 @@ test("Expired, dismissed and superseded recovery requests cannot be used",async 
     if (reason==="password") await post(active,"password",{current:person.password,password:pass()}).expect(200);
     await post(guest,"reset",{token,password:pass()}).expect(400);
   }
+});
+
+test("Passkey management requires a session and current password, and setup expires on logout",async t=>{
+  const {login,app}=await fixture(t);
+  const person=user("Seller"),guest=request(app);
+  const student=await login(person,true);
+  assert.equal((await state(student)).user.passkey,false);
+  await post(guest,"passkey/enroll",{current:person.password}).expect(401);
+  await post(student,"passkey/enroll",{current:pass()}).expect(400);
+  await post(student,"passkey/remove",{current:pass()}).expect(400);
+  const {body}=await post(student,"passkey/enroll",{current:person.password}).expect(200);
+  assert.equal(body.options.rp.id,"demo.example.test");
+  assert.equal(body.options.authenticatorSelection.userVerification,"required");
+  assert.equal(body.options.authenticatorSelection.residentKey,"required");
+  await post(student,"logout",{}).expect(200);
+  await post(student,"passkey/save",{nonce:body.nonce}).expect(401);
+  const next=await login(person);
+  await post(next,"passkey/save",{nonce:body.nonce}).expect(400);
+  const {body:recovery}=await post(guest,"passkey/start",{}).expect(200);
+  assert.equal(recovery.options.userVerification,"required");
+  assert.equal(recovery.options.rpId,"demo.example.test");
+  assert.equal(recovery.options.allowCredentials?.length || 0,0);
+});
+
+test("A rejected email returns the request to the admin for the registered address only",async t=>{
+  const delivered=[];
+  const {login,admin,app}=await fixture(t,{sendMail:async email=>{
+    delivered.push(email);
+    throw Error("Provider rejected this message");
+  }});
+  const person=user("Buyer");
+  const staff=await login(admin);
+  await login(person,true);
+  await post(request(app),"recover",{email:person.email,recipient:"other@example.test"}).expect(200);
+  let data;
+  for(let i=0;i<20;i++) {
+    data=await state(staff);
+    if (data.resetRequests.length) break;
+    await new Promise(r=>setTimeout(r,10));
+  }
+  assert.deepEqual(delivered,[person.email]);
+  assert.equal(data.resetRequests.length,1);
+  assert.equal(data.resetRequests[0].email,person.email);
+  assert.equal(data.resetRequests[0].expires,null);
+  assert.ok(data.alerts.some(a=>a.kind==="password-reset" && a.message.includes(person.email)));
+  assert(!JSON.stringify(data).includes("#reset-password?"));
 });
