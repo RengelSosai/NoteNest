@@ -84,7 +84,7 @@ module.exports = ({ app, env, isHosted, one, sql, hash, check, sendMail = mailer
     const changed = await sql("UPDATE users SET password=?,sessionVersion=sessionVersion+1 WHERE id=? AND sessionVersion=? AND active=1 AND role=?",
       encoded, entry.id, entry.sessionVersion, entry.role);
     check((changed.affectedRows ?? changed.changes) === 1, expired, 400);
-    req.session.revoke(entry.id);
+    await req.session.revoke(entry.id);
     res.json({message:"Password reset. Log in with your new password."});
   });
 };

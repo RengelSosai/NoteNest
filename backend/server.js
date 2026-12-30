@@ -59,11 +59,11 @@ async function create(env = process.env, recognize = readText, services = {}) {
     dir = hosting.hostingDirectory(env);
   if (isHosted) hosting.protect(app);
   fs.mkdirSync(dir, { recursive: true });
-  const { sql, insert, close, transaction } = await require("../database")(
+  const { sql, insert, close, transaction } = services.database || await require("../database")(
     dir,
     env.MYSQL_URL,
   );
-  const uploads = require("./antivirus").uploadSecurity({env,check,scan:services.scan});
+  const uploads = require("./antivirus").uploadSecurity({env,check,scan:services.scan, sanitize:services.sanitize});
   app.get("/healthz", async (_req, res) => {
     res.set("Cache-Control", "no-store");
     try {
@@ -103,7 +103,7 @@ async function create(env = process.env, recognize = readText, services = {}) {
   // The bundled register is fictional. Only an explicitly configured private list is exhaustive.
   async function compareStudent(member) {
     const result = await checkRegister(
-      registerFile || path.join(__dirname, "../database/demoStudents.json"),
+      registerFile || services.demoRegister || path.join(__dirname, "../database/demoStudents.json"),
       member,
     );
     return !registerFile && result === "missing" ? "manual" : result;
@@ -154,7 +154,7 @@ async function create(env = process.env, recognize = readText, services = {}) {
        FROM alerts WHERE recipient=? ORDER BY createdAt DESC, id DESC`,
       id,
     );
-  if (env.ADMIN_EMAIL && env.ADMIN_PASSWORD) {
+  if (env.ADMIN_EMAIL && (env.ADMIN_PASSWORD || env.NOTENEST_ADMIN_HASH)) {
     const email = canonicalEmail(env.ADMIN_EMAIL);
     const owner = await one("SELECT id,role FROM users WHERE email=?",email);
     if (owner && owner.role !== "Admin")
@@ -169,9 +169,11 @@ async function create(env = process.env, recognize = readText, services = {}) {
         await sql("UPDATE users SET email=?,sessionVersion=sessionVersion+1 WHERE id=? AND role='Admin'",
           email,previous.id);
       } else {
-        check(env.ADMIN_PASSWORD.length >= 12, "Use a longer admin password");
+        const preset = env.NOTENEST_ADMIN_HASH;
+        check(preset ? /^[a-f0-9]{32}:[a-f0-9]{128}$/.test(preset) : env.ADMIN_PASSWORD.length >= 12,
+          "Check the admin password configuration.");
         await insert("users", {
-          name:"Administrator",role:"Admin",email,password:await hash(env.ADMIN_PASSWORD),
+          name:"Administrator",role:"Admin",email,password:preset || await hash(env.ADMIN_PASSWORD),
         });
       }
     }
@@ -179,15 +181,12 @@ async function create(env = process.env, recognize = readText, services = {}) {
   await approvals.migrate({transaction});
   const checkUpload = await require("./duplicates")({sql, insert, files, check, transaction});
   // Serve the reader, its worker, fonts and decoders locally.
-  app.use(
+  if (!services.apiOnly) app.use(
     "/pdfjs",
     express.static(path.dirname(require.resolve("pdfjs-dist/package.json"))),
   );
-  app.use(
-    express.static(path.join(__dirname, "../frontend/public")),
-    express.json(),
-    sessions(isHosted),
-  );
+  if (!services.apiOnly) app.use(express.static(path.join(__dirname, "../frontend/public")));
+  app.use(express.json(),services.sessions || sessions(isHosted));
   // Opaque revisions let open tabs check for changes without downloading every listing.
   let catalogueVersion = crypto.randomUUID(), requestVersion = crypto.randomUUID();
   app.use("/api", async (req, res, next) => {
@@ -308,7 +307,7 @@ async function create(env = process.env, recognize = readText, services = {}) {
         register ? email + " created a " + label + " account and signed in."
                  : email + " signed in as " + sessionMode + ".");
     }
-    req.session.login(user.id, sessionMode, user.sessionVersion);
+    await req.session.login(user.id, sessionMode, user.sessionVersion);
     res.json({});
   });
   await catalogue(app, { sql, one, insert, files, check, recordDownload });
@@ -524,7 +523,7 @@ async function create(env = process.env, recognize = readText, services = {}) {
       403,
     );
     if (role === "Seller") await requestAlerts.catchUp(transaction, req.user.id);
-    req.session.setMode(role);
+    await req.session.setMode(role);
     res.json({ role });
   });
   app.get("/api/files/:token", async (req, res) => {
@@ -751,8 +750,8 @@ async function create(env = process.env, recognize = readText, services = {}) {
         );
         check((changed.affectedRows ?? changed.changes)===1,"Sign in again before changing the password.",401);
 
-        req.session.revoke(u.id);
-        req.session.login(u.id,u.role,req.session.version+1);
+        await req.session.revoke(u.id);
+        await req.session.login(u.id,u.role,req.session.version+1);
         break;
       }
       case "verify": {
@@ -1040,6 +1039,8 @@ async function create(env = process.env, recognize = readText, services = {}) {
           );
         const proof = paper ? await pdf("proof") : null;
         const bytes = !book && !x?.fileKey ? await pdf("pdf") : null;
+        if (bytes && req.files?.pdf?.[0]?.original)
+          await checkUpload(req.files.pdf[0].original, u, title);
         const digest = bytes ? await checkUpload(bytes, u, title) : null;
         const fileKey = bytes ? await files.put(bytes) : x?.fileKey || null;
         const proofKey = paper ? await files.put(proof) : null;
@@ -1328,7 +1329,7 @@ async function create(env = process.env, recognize = readText, services = {}) {
         checkAccountField(passwordIssue(b.password, true, account.email));
         await sql("UPDATE users SET password=?,sessionVersion=sessionVersion+1 WHERE id=? AND active=1 AND role IN ('Buyer','Seller')", await hash(b.password), id);
 
-        req.session.revoke(id);
+        await req.session.revoke(id);
         message = "Password reset. Existing sessions have been revoked.";
         break;
       }
@@ -1339,7 +1340,7 @@ async function create(env = process.env, recognize = readText, services = {}) {
           id,
         );
         if (toggled.affectedRows ?? toggled.changes) {
-          req.session.revoke(id);
+          await req.session.revoke(id);
 
         }
         break;
@@ -1407,7 +1408,7 @@ async function create(env = process.env, recognize = readText, services = {}) {
       return res.status(409).json({
         error: req.path === "/api/auth" ? duplicateEmail : "Already recorded.",
       });
-    if (!err.status) console.error(err.code || err.name);
+    if (!err.status) console.error("NoteNest API", req.route?.path, err.code || err.name);
     res.status(err.status || 500).json({
       error: err.status
         ? err.message

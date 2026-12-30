@@ -19,7 +19,7 @@ npm start
 
 Open <http://127.0.0.1:3000>. The first start creates a private `.env` containing the initial admin login, and a new `data/` directory. Use the Admin login link on the student login page. Change the admin password in Profile and store it privately. The database stores the current password hash. Editing the initial password later does not reset it.
 
-The full application runs on Node.js. The separate Netlify catalogue uses only generated sample material. Payments are simulated. Use fictional identities for the demonstration.
+The full application runs on Node.js. The hosted deployment runs the same frontend and Express API using Netlify Server and PostgreSQL. Payments are simulated. Use fictional identities for the demonstration.
 
 ## 1. Problem Statement
 
@@ -131,7 +131,7 @@ that are currently unavailable on the platform.
 | Build Tool | esbuild |
 | Backend | Node.js |
 | API Framework | Express.js |
-| Database | SQLite by default, optional MySQL |
+| Database | SQLite locally, PostgreSQL on Netlify, optional MySQL |
 | Programming Language | JavaScript |
 | Styling | CSS |
 | Configuration | Environment Variables |
@@ -204,15 +204,19 @@ Windows uses Microsoft Defender by default. Linux requires a ClamAV daemon with 
 
 ### Hosting
 
-**Netlify catalogue.** The build command is `npm run build:netlify` and the publish directory is `dist`. The default build uses a new temporary database, generates sample resources and exports the public catalogue, free PDFs and limited paid previews. No sign-in, student accounts, requests, payments, admin or uploads are exposed by this build. Publishing the repository root would expose private files. Use the included `netlify.toml`.
+**Netlify full application.** The included `netlify.toml` uses `npm run build:netlify` to package the normal React entry point, reader and public artwork into `dist`. The Express API runs at `/api/*` through `netlify/server/index.mjs`. The site requires Netlify Server and Netlify Database. The platform applies the ordered PostgreSQL migrations on deployment. Never publish the source folder or `netlify/server` as static assets.
+
+On a new deployment set a unique `ADMIN_PASSWORD` of at least 16 characters via the hosting provider or set `NOTENEST_ADMIN_HASH` to an existing NoteNest-format scrypt hash. Keep both out of Git. The default administrator email is `admin@notenest.test`. Initial configuration is only used when creating the first admin. Once logged in change the password through Profile. For self-service email recovery see section 11.
+
+The hosted database contains the accounts, requests, session records, transactions and private file bytes. It starts with a single import of 54 study resources generated from the project source. It never imports the local database or local uploads. Review receipts and download tickets are short-lived and may require reopening a document after the server restarts.
+
+**Hosted upload handling.** The Netlify deployment screens PDF structures for active content and rebuilds pages using rendered images. The downloadable copy loses text selection, links and interactive features. PNGs and JPEGs are decoded and re-encoded. Complex files may exceed server time or memory limits. This document processing does not provide signature-based antivirus. Configure `CLAMD_HOST` and `CLAMD_PORT` on a trusted private route to add ClamAV checks. The Windows and standalone Node configurations still require Defender or ClamAV.
 
 **Full application.** Deploy the Dockerfile as one long-running instance behind a trusted HTTPS reverse proxy. Attach persistent storage at `/data`, provide a separate `ADMIN_EMAIL` and a new random `ADMIN_PASSWORD` of at least 16 characters as server secrets, and configure a private ClamAV daemon. Use `/healthz` as the health check and verify the scanner separately. The container drops privileges before serving requests. For a non-container deployment use `npm ci`, `npm run build` and `npm run start:host`, with `DATA_DIR` set to a persistent path outside the web root. Back up the database and stored files together.
 
-To serve the full interface at a Netlify address, set the build variable `NOTENEST_API_ORIGIN` to the running server's HTTPS origin without a trailing slash and rebuild. The build adds routes for `/api/*` and `/pdfjs/*`. Set `PUBLIC_APP_URL` on the server to the frontend origin. Test proxy timeouts and file-size limits before relying on large uploads. Direct Node hosting avoids additional proxy limits. Keep all database credentials, administrator secrets and mail keys off the frontend.
-
 ## 11. Authentication and password recovery
 
-Students and administrators use an email address and password. Registration does not verify inbox ownership. Administrative login has no second factor in this academic build. The hosted service should undergo a security review before accepting real student data.
+Students and administrators use an email address and password. Registration does not verify inbox ownership. Administrative login has no second factor in this academic build. Use fictional records until a security and privacy review has been completed. If email delivery is unavailable, students can contact the administrator for a password reset after verifying their identity.
 
 Use **Forgot password?** on the appropriate login page and enter the account email. The reset link expires in 15 minutes, works once, and is invalidated by a password change or server restart. Resetting the password signs out existing sessions. Changing it from Profile keeps the current device signed in.
 
@@ -331,7 +335,7 @@ rather than physical product delivery.
 
 Run `npm test` to check permissions, session revocation, password reset, maintenance, curriculum data, seller review, duplicate detection and request matching. Tests use temporary storage, simulated mail delivery and controlled scanner responses. A real scanner can be checked independently using `npm run check:av`.
 
-Duplicate checks detect identical file bytes. They cannot establish copyright ownership or detect all modified copies. Paid PDF previews contain at most two pages and always omit some content. An upload scanner reduces risk but cannot guarantee that a document is safe. This project uses sample materials and simulated payments.
+Duplicate checks compare the PDF page content and reject matching copies. They cannot establish copyright ownership or detect all modified copies. Paid PDF previews contain at most two pages and always omit some content. An upload scanner reduces risk but cannot guarantee that a document is safe. This project uses sample materials and simulated payments.
 
 
 Status: Academic Project / Development

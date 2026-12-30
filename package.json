@@ -14,13 +14,19 @@
     "build:netlify": "node scripts/netlify.js"
   },
   "dependencies": {
+    "@hyzyla/pdfium": "3.0.1",
     "@napi-rs/canvas": "1.2.1",
+    "@netlify/database": "2.0.6",
+    "@netlify/server": "0.2.4",
     "express": "5.2.1",
     "formidable": "3.5.4",
+    "jpeg-js": "0.4.4",
     "mysql2": "3.26.4",
     "nodemailer": "11.4.1",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",
+    "pg": "8.23.1",
+    "pngjs": "7.0.0",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },

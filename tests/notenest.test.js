@@ -185,3 +185,25 @@ test("The server refuses uploads on failed or unavailable scanning",async t=>{
   await send(503);
   assert.equal(sql("SELECT * FROM identityClaims").length,0);
 });
+
+test("Hosted document safety reconstructs page images, drops metadata and rejects active content",async ()=>{
+  const {sanitize,preview}=require("../backend/documentSafety");
+  const original=await PDFDocument.load(await pdf(1));
+  original.setTitle("Private document metadata");
+  const safe=await sanitize(Buffer.from(await original.save()),"guide.pdf");
+  const clean=await PDFDocument.load(safe);
+  assert.equal(clean.getPageCount(),1);
+  assert.equal(clean.getTitle(),undefined);
+  assert.equal((await preview(safe)).subarray(0,2).toString("hex"),"ffd8");
+  original.addJavaScript("test","void 0");
+  await assert.rejects(sanitize(Buffer.from(await original.save()),"active.pdf"),{status:422});
+  await assert.rejects(sanitize(Buffer.from("invalid file"),"fake.pdf"),{status:422});
+});
+
+test("An administrator can be initialized with a private precomputed hash only",async t=>{
+  const password=pass(),salt=crypto.randomBytes(16).toString("hex");
+  const {admin,login}=await fixture(t,{}, {
+    ADMIN_PASSWORD:undefined,NOTENEST_ADMIN_HASH:salt+":"+crypto.scryptSync(password,salt,64).toString("hex"),
+  });
+  assert.equal((await state(await login({...admin,password}))).user.role,"Admin");
+});

@@ -391,7 +391,7 @@ export default function NoteReader({
     async function start() {
       const pdfjs = await loadReader();
       if (closed) return;
-      const url = process.env.NOTENEST_CATALOGUE === "1" ? "/samples/" + id + ".pdf" : guest
+      const url = guest
         ? "/api/catalogue/" + encodeURIComponent(id) + "/preview"
         : "/api/preview/" + encodeURIComponent(id);
       let source = { url },

@@ -10,8 +10,8 @@ function hostingDirectory(env) {
   if (!hosted(env)) return path.resolve(env.DATA_DIR || "data");
   if (
     emailIssue(env.ADMIN_EMAIL) ||
-    (env.ADMIN_PASSWORD?.length || 0) < 16 ||
-    passwordIssue(env.ADMIN_PASSWORD, true, env.ADMIN_EMAIL)
+    (!/^[a-f0-9]{32}:[a-f0-9]{128}$/.test(env.NOTENEST_ADMIN_HASH || "") &&
+      ((env.ADMIN_PASSWORD?.length || 0) < 16 || passwordIssue(env.ADMIN_PASSWORD, true, env.ADMIN_EMAIL)))
   )
     throw Error(
       "Configure ADMIN_EMAIL and a unique ADMIN_PASSWORD of at least 16 characters in the service settings.",

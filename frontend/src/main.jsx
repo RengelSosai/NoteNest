@@ -1175,7 +1175,7 @@ function App() {
             value={current?.description || (requestTarget ? `Resource for ${requestTarget.title} (${mod(requestTarget.moduleId).code})` : undefined)}
           />
           {!current && kind !== "Book" && (
-            <small>Antivirus checks each uploaded file before storage. We check every PDF for duplicates. Buying a PDF does not grant resale rights. Duplicate uploads are blocked and reported to admins.</small>
+            <small>{process.env.NOTENEST_HOSTED === "1" ? "For safety, uploaded PDFs are rebuilt as page images. Selectable text and links are removed." : "Antivirus checks each uploaded file before storage."} We check every PDF for duplicates. Buying a PDF does not grant resale rights. Duplicate uploads are blocked and reported to admins.</small>
           )}
           <PricingAndPermission
             initial={current?.price || 0}

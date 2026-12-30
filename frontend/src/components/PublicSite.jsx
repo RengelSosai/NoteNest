@@ -156,11 +156,7 @@ function Home({ modules }) {
       </div>
       <div className="wrap guideBlock" id="how-it-works">
         <h2>How it works</h2>
-        {catalogueOnly ? <ol>
-          <li><h3>Find your module</h3><p>Search by subject or module code across all three faculties.</p></li>
-          <li><h3>Read a preview</h3><p>See the opening pages of each sample workbook in the PDF reader.</p></li>
-          <li><h3>Keep a free copy</h3><p>Download a free study guide to revise offline.</p></li>
-        </ol> : <ol>
+        <ol>
           <li>
             <h3>Find your module</h3>
             <p>
@@ -182,7 +178,7 @@ function Home({ modules }) {
               own work.
             </p>
           </li>
-        </ol>}
+        </ol>
       </div>
     </main>
   );
@@ -244,7 +240,7 @@ function Directory({ params, modules, failed, retry }) {
                     {m.resources === 1 ? "resource" : "resources"}
                   </p>
                 </div>
-                {catalogueOnly && !m.resources ? <span>No sample yet</span> : <a
+                <a
                   href={
                     (m.resources ? "#browse?q=" : "#login?intent=request&q=") +
                     encodeURIComponent(m.code)
@@ -252,17 +248,17 @@ function Directory({ params, modules, failed, retry }) {
                 >
                   {m.resources ? "Browse resources" : guestRequestLabel(m.code)}{" "}
                   <Icon name="arrow" size={17} />
-                </a>}
+                </a>
               </li>
             ))}
           </ul>
-          {!catalogueOnly && <p className="requestLink">
+          <p className="requestLink">
             Missing a resource?{" "}
             <a href={"#login?intent=request&q=" + encodeURIComponent(term)}>
               {guestRequestLabel(requestDefaults(term, modules).code)}{" "}
               <Icon name="arrow" size={16} />
             </a>
-          </p>}
+          </p>
         </>
       )}
     </main>
@@ -293,9 +289,7 @@ function GuestPreview({ item: x, module: m, back, login, request }) {
           {x.example ? "NoteNest sample" : m.faculty}{" "}
           {!!x.sellerVerified && <VerifiedSeller />}
         </p>
-        {catalogueOnly ? <p className={x.price ? "previewHint" : "unlocked"}>
-          {x.price ? "Free preview · The first two pages of this sample workbook are available." : "Free · Read online or download the full PDF."}
-        </p> : book ? (
+        {book ? (
           <p>
             Physical book for collection on campus. The pickup details appear in
             your Library.
@@ -309,7 +303,7 @@ function GuestPreview({ item: x, module: m, back, login, request }) {
           </p>
         )}
         <div className="guestActions">
-          {catalogueOnly && x.price > 0 ? null : x.price > 0 ? (
+          {x.price > 0 ? (
             <a className="studyPrimary" href={login("buy")}>
               Buy for {formatPrice(x.price)}
             </a>
@@ -321,12 +315,12 @@ function GuestPreview({ item: x, module: m, back, login, request }) {
             <a
               className="studyPrimary"
               download="resource.pdf"
-              href={catalogueOnly ? "/samples/" + x.id + ".pdf" : url + "/preview?download=1"}
+              href={url + "/preview?download=1"}
             >
               Download PDF
             </a>
           )}
-          {!catalogueOnly && <><button onClick={request}>{guestRequestLabel(m.code)}</button>
+          <button onClick={request}>{guestRequestLabel(m.code)}</button>
           <ReasonButton
             action="report"
             id={x.id}
@@ -343,18 +337,17 @@ function GuestPreview({ item: x, module: m, back, login, request }) {
                 return false;
               }
             }}
-          /></>}
+          />
         </div>
         {report && <p role="status">{report}</p>}
-        {!catalogueOnly && <TrustGuide />}
+        <TrustGuide />
       </section>
       {!book && <NoteReader key={x.id} guest id={x.id} sample={x.price > 0} />}
-      {!catalogueOnly && <ResourceReviews key={x.id} item={x} />}
+      <ResourceReviews key={x.id} item={x} />
     </main>
   );
 }
 
-const catalogueOnly = process.env.NOTENEST_CATALOGUE === "1";
 const choices = ["type", "price", "faculty", "year", "semester", "sort"];
 function searchParams(filters) {
   const params = new URLSearchParams();
@@ -377,7 +370,7 @@ export default function PublicSite({ catalogueVersion, hosted, send, error, clea
   const [route, query] = hash.slice(1).split("?");
   const params = new URLSearchParams(query);
   const adminLogin = route === "admin-login";
-  const loggingIn = !catalogueOnly && (route === "login" || adminLogin),
+  const loggingIn = route === "login" || adminLogin,
     directory = route === "modules",
     browse = route === "browse",
     preview = route === "preview";
@@ -505,7 +498,7 @@ export default function PublicSite({ catalogueVersion, hosted, send, error, clea
                   ["home", "Home"],
                   ["browse", "Browse"],
                   ["faculties", "Faculties"],
-                  catalogueOnly ? ["modules","Modules"] : ["login?intent=upload", "Upload"],
+                  ["login?intent=upload", "Upload"],
                 ].map(([id, title]) => (
                   <a
                     key={id}
@@ -524,7 +517,7 @@ export default function PublicSite({ catalogueVersion, hosted, send, error, clea
                   </a>
                 ))}
               </nav>
-              {!catalogueOnly && <a
+              <a
                 className="loginLink"
                 href={
                   preview
@@ -535,14 +528,11 @@ export default function PublicSite({ catalogueVersion, hosted, send, error, clea
                 }
               >
                 Log in <Icon name="arrow" size={18} />
-              </a>}
+              </a>
             </>
           )}
         </div>
       </div>
-      {catalogueOnly && <aside className="demoNotice" aria-label="Project information">
-        <strong>Public study catalogue</strong> <span>Browse sample notes and download free PDFs. Accounts and uploads are available in the full project.</span>
-      </aside>}
       {hosted && (
         <aside className="demoNotice" aria-label="Project information">
           <strong>University project</strong>{" "}
@@ -593,7 +583,7 @@ export default function PublicSite({ catalogueVersion, hosted, send, error, clea
               module={moduleFor(item)}
               back={back}
               login={login}
-              request={catalogueOnly ? undefined : request}
+              request={request}
             />
           ) : (
             <main className="wrap guestStudy">
@@ -608,7 +598,7 @@ export default function PublicSite({ catalogueVersion, hosted, send, error, clea
               {...catalogue}
               filters={filters}
               filter={filter}
-              request={catalogueOnly ? undefined : request}
+              request={request}
               limit={limit}
               more={() => setLimit((n) => n + 12)}
               cards={(list) =>

@@ -19,7 +19,7 @@ async function sendPdf(res, files, key, sample, check, download = false) {
   const original = await PDFDocument.load(bytes);
   const preview = await PDFDocument.create();
   if (original.getPageCount() === 1) {
-    const image = await new Promise((resolve) => {
+    const image = files.partialPreview ? await files.partialPreview(bytes) : await new Promise((resolve) => {
       const child = execFile(process.execPath, [require.resolve("./partial.mjs")],
         { encoding: "buffer", timeout: 12000, maxBuffer: 4000000 },
         (err, result) => resolve(err ? null : result));

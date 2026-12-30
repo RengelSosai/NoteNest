@@ -84,7 +84,7 @@ function scanner(env) {
   throw Error("AV_SCANNER must be defender or clamd.");
 }
 
-function uploadSecurity({env,check,scan=scanner(env)}) {
+function uploadSecurity({env,check,sanitize,scan=sanitize && !env.CLAMD_HOST ? null : scanner(env)}) {
   let active=0;
   function authorize(req,res,next) {
     const id=req.params.action==="verify", listing=req.params.action==="listing";
@@ -107,10 +107,18 @@ function uploadSecurity({env,check,scan=scanner(env)}) {
     for (const group of Object.values(req.files||{})) {
       for (const file of group) {
         check(Buffer.isBuffer(file.buffer) && file.buffer.length,"Choose a readable file.",400);
-        let verdict;
-        try { verdict=await scan(file.buffer); } catch { /* Generic error only. */ }
-        check(verdict!==false,"Antivirus did not clear this file. Choose a safe copy.",422);
-        check(verdict===true,"Antivirus is unavailable or could not finish. Upload blocked. Please contact the administrator.",503);
+        if (scan) {
+          let verdict;
+          try { verdict=await scan(file.buffer); } catch { /* Generic error only. */ }
+          check(verdict!==false,"Antivirus did not clear this file. Choose a safe copy.",422);
+          check(verdict===true,"Antivirus is unavailable or could not finish. Upload blocked. Please contact the administrator.",503);
+        }
+        if (sanitize) {
+          const safe = await sanitize(file.buffer,file.name);
+          check(Buffer.isBuffer(safe) && safe.length,"Could not safely process this file.",422);
+          file.original=file.buffer;
+          file.buffer=safe;
+        }
       }
     }
     next();

@@ -1,10 +1,4 @@
 export default async function api(action, data, onProgress) {
-  if (process.env.NOTENEST_CATALOGUE === "1") {
-    if (data || !["modules","catalogue"].includes(action)) throw Error("Unavailable in the public catalogue.");
-    const response = await fetch("/samples/" + action + ".json");
-    if (!response.ok) throw Error("Unable to load the catalogue.");
-    return response.json();
-  }
   const multi = data instanceof FormData;
   if (
     multi &&
