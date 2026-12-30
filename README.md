@@ -7,6 +7,20 @@ Vavuniya, Sri Lanka.
 The platform allows students to share, discover, purchase and request
 academic resources through a centralized and user-friendly system.
 
+## Quick start
+
+Use Node.js 24 LTS and run these commands from the folder containing `package.json`.
+
+```sh
+npm ci
+npm test
+npm start
+```
+
+Open <http://127.0.0.1:3000>. The first start creates a private `.env` containing the initial admin login, and a new `data/` directory. Use the Admin login link on the student login page. Change the admin password in Profile and store it privately. The database stores the current password hash. Editing the initial password later does not reset it.
+
+The full application runs on Node.js. The separate Netlify catalogue uses only generated sample material. Payments are simulated. Use fictional identities for the demonstration.
+
 ## 1. Problem Statement
 
 University students often face difficulties finding relevant lecture
@@ -41,7 +55,7 @@ where students can securely share and access academic resources.
 - Request missing academic resources.
 - Purchase academic materials using simulated payments.
 - Access free academic resources.
-- Communicate with sellers.
+- Review matches and receive links to requested material.
 - Report inappropriate or copyrighted materials.
 
 ### Seller Features
@@ -66,7 +80,7 @@ where students can securely share and access academic resources.
 - Monitor platform activities.
 - Manage inappropriate content.
 - Maintain platform security.
-- Administrator password recovery through server CMD.
+- Recover an administrator password with a private reset link.
 
 ## 4. Academic Module Management
 
@@ -92,8 +106,6 @@ module names.
 - Past Papers
 - ICA Papers
 - Books
-- Articles
-- Study Materials
 
 ## 6. Missing Resource Request System
 
@@ -104,7 +116,7 @@ that are currently unavailable on the platform.
 
 1. Buyer creates a resource request.
 2. Buyer selects the relevant academic module.
-3. Buyer enters the resource name and description.
+3. Buyer enters the topic and any relevant year or week.
 4. Sellers receive or view the request.
 5. A verified seller selects the request.
 6. The upload form automatically fills relevant request details.
@@ -116,10 +128,10 @@ that are currently unavailable on the platform.
 | Component | Technology |
 |-----------|------------|
 | Frontend | React.js |
-| Build Tool | Vite |
+| Build Tool | esbuild |
 | Backend | Node.js |
 | API Framework | Express.js |
-| Database | SQL-based database |
+| Database | SQLite by default, optional MySQL |
 | Programming Language | JavaScript |
 | Styling | CSS |
 | Configuration | Environment Variables |
@@ -154,7 +166,7 @@ NoteNest/
 |-- backend/
 |-- frontend/
 |-- database/
-|-- data/
+|-- tests/
 |-- scripts/
 |-- shared/
 |-- .env.example
@@ -169,102 +181,46 @@ NoteNest/
 | backend | Server-side application logic |
 | frontend | User interface and client-side functionality |
 | database | Database structure and SQL files |
-| data | Local application data |
+| tests | Automated integration checks with a temporary database |
 | scripts | Setup, build and maintenance scripts |
 | shared | Shared application resources |
 
-## 10. Installation Guide
+## 10. Installation and demonstration
 
-### Prerequisites
+Use the quick start above. On Windows, extract the ZIP and open Command Prompt in the extracted folder. `npm run dev` also starts the application. Local storage is SQLite plus private files under `data/`. A previous installation can be restored locally by stopping its server and copying its private `.env` and `data/` together after making a backup. Never submit either of them.
 
-Install the following software:
+### Upload checks
 
-- Node.js
-- npm
-- Git (optional)
-- A compatible web browser
+Windows uses Microsoft Defender by default. Linux requires a ClamAV daemon with current signatures. Keep its port private and set `CLAMD_HOST` and `CLAMD_PORT` as needed. Run `npm run check:av` before the demo. Uploads are blocked if the scanner is unavailable or cannot clear a file. For large files configure the scanner’s stream and scan size limits to cover the project limits. Text recognition is Windows-specific. Manual ID review is still required.
 
-### Step 1: Download the Project
+### Demonstration steps
 
-Download the project ZIP file or clone the GitHub repository.
+1. Create a Buyer account. In Requests, open Request missing material. Choose Year 3, Semester 1, TICT3142 and Notes. Enter 2026 as the topic and submit.
+2. Register a Seller using a second fictional email. Use a simulated student card matching a fictional record from `database/demoStudents.json`. Never upload a real identity document for a demo.
+3. In a separate browser session log in as Admin. In Approvals, open the card, compare it with the fictional record, complete the checks and approve the seller.
+4. In the seller inbox, click the request message. Check the prefilled module, title and resource type. Add an original PDF and confirm sharing rights. Papers require separate permission and review.
+5. Open the buyer notification to view the resource. Sellers receive a short upload notice. Check the listing in Explore. Repeat the same PDF upload to demonstrate duplicate rejection.
+6. Use the Year 4 module filter. Semester 1 has two ICT modules and Semester 2 has seven. Other faculties can appear in the all-faculties view.
 
-Extract the project and open CMD inside the project folder.
+### Hosting
 
-### Step 2: Install Dependencies
+**Netlify catalogue.** The build command is `npm run build:netlify` and the publish directory is `dist`. The default build uses a new temporary database, generates sample resources and exports the public catalogue, free PDFs and limited paid previews. No sign-in, student accounts, requests, payments, admin or uploads are exposed by this build. Publishing the repository root would expose private files. Use the included `netlify.toml`.
 
-```bash
-npm install
-```
+**Full application.** Deploy the Dockerfile as one long-running instance behind a trusted HTTPS reverse proxy. Attach persistent storage at `/data`, provide a separate `ADMIN_EMAIL` and a new random `ADMIN_PASSWORD` of at least 16 characters as server secrets, and configure a private ClamAV daemon. Use `/healthz` as the health check and verify the scanner separately. The container drops privileges before serving requests. For a non-container deployment use `npm ci`, `npm run build` and `npm run start:host`, with `DATA_DIR` set to a persistent path outside the web root. Back up the database and stored files together.
 
-### Step 3: Environment Configuration
+To serve the full interface at a Netlify address, set the build variable `NOTENEST_API_ORIGIN` to the running server's HTTPS origin without a trailing slash and rebuild. The build adds routes for `/api/*` and `/pdfjs/*`. Set `PUBLIC_APP_URL` on the server to the frontend origin. Test proxy timeouts and file-size limits before relying on large uploads. Direct Node hosting avoids additional proxy limits. Keep all database credentials, administrator secrets and mail keys off the frontend.
 
-Create a `.env` file using `.env.example` as a reference.
+## 11. Authentication and password recovery
 
-For Windows CMD:
+Students and administrators use an email address and password. Registration does not verify inbox ownership. Administrative login has no second factor in this academic build. The hosted service should undergo a security review before accepting real student data.
 
-```cmd
-copy .env.example .env
-notepad .env
-```
+Use **Forgot password?** on the appropriate login page and enter the account email. The reset link expires in 15 minutes, works once, and is invalidated by a password change or server restart. Resetting the password signs out existing sessions. Changing it from Profile keeps the current device signed in.
 
-Configure the required environment variables according to
-the application settings.
-
-Never publish real passwords or API keys.
-
-### Step 4: Start the Application
-
-```bash
-npm start
-```
-
-### Step 5: Access the Website
-
-Open the following URL in a web browser:
-
-```text
-http://localhost:3000
-```
-
-## 11. Authentication and Password Recovery
-
-### Normal Authentication
-
-Users can register and log in using their email address
-and password.
-
-OTP verification is not required during normal login.
-
-### User Password Recovery
-
-The email recovery interface supports:
-
-- Email verification code (OTP).
-- Email password recovery link.
-
-Real email delivery requires a configured email service.
-
-Local demonstration recovery is intended to display recovery
-credentials in the server terminal when correctly configured.
-
-### Administrator Password Recovery
-
-The administrator can initiate password recovery using:
-
-```bash
-npm run admin:recovery
-```
-
-The administrator must have authorized access to the server.
-
-### Planned Improvement
-
-A personal backup recovery code system is proposed as an
-alternative to external email-based password recovery.
+For a private local demonstration, the reset link appears in the terminal running NoteNest. Anyone with access to that terminal can reset accounts. Hosted mode disables terminal recovery. For email delivery, configure `PUBLIC_APP_URL` with the HTTPS website address and use a verified Brevo sender or authenticated SMTP. The optional local Gmail setup is `npm run setup:email`. Use a real, separate admin mailbox to receive email.
 
 ## 12. Security Considerations
 
-NoteNest is designed to address the following security areas:
+The project includes the following security measures.
 
 - Password hashing.
 - Authentication and authorization.
@@ -360,18 +316,23 @@ rather than physical product delivery.
 
 ## 18. Future Enhancements
 
-- Backup password recovery codes.
+- Optional multi-factor authentication.
 - Real email notification integration.
 - Secure payment gateway integration.
 - Mobile application development.
 - Advanced resource recommendations.
 - Improved contributor analytics.
 - Enhanced PDF malware scanning.
-- Cloud-based file storage.
+- Automated backup and restoration checks.
 - Additional accessibility improvements.
 - Expanded academic module support.
 
-## 19. Project Status
+## 19. Verification and project status
+
+Run `npm test` to check permissions, session revocation, password reset, maintenance, curriculum data, seller review, duplicate detection and request matching. Tests use temporary storage, simulated mail delivery and controlled scanner responses. A real scanner can be checked independently using `npm run check:av`.
+
+Duplicate checks detect identical file bytes. They cannot establish copyright ownership or detect all modified copies. Paid PDF previews contain at most two pages and always omit some content. An upload scanner reduces risk but cannot guarantee that a document is safe. This project uses sample materials and simulated payments.
+
 
 Status: Academic Project / Development
 
@@ -384,8 +345,6 @@ security verification and end-to-end testing.
 ## 20. Developer Information
 
 Name: R. Mary Rengel Sosai
-
-Registration Number: 2022/ICTS/134
 
 Degree: Bachelor of Information and Communication Technology
 (Hons)

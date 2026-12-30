@@ -605,3 +605,11 @@ button.studyPrimary:hover {
   overflow-wrap: anywhere;
 }
 .requestEntry button.matchedResource:hover { background: var(--hover); }
+
+.requestFilters > label:first-child { grid-column: 1/-1; }
+.moduleFilters select, .requestFilters select, .modulePicker select { min-width:0; max-width:100%; }
+.inbox .inboxMessage .requestNotice {
+  display:block; text-align:left; padding:4px 0; margin:4px 0 0; background:none;
+  border:none; color:#903a21; font:inherit; text-decoration:underline; text-underline-offset:3px;
+  white-space:normal; overflow-wrap:anywhere;
+}

@@ -1,0 +1,187 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const os = require("node:os");
+const crypto = require("node:crypto");
+const { DatabaseSync } = require("node:sqlite");
+const { PDFDocument } = require("pdf-lib");
+const request = require("supertest");
+const create = require("../backend/server");
+const curriculum = require("../database/ictModules.json");
+
+const pass = () => crypto.randomBytes(20).toString("hex");
+const user = (role, extra={}) => ({
+  role, email: crypto.randomUUID()+"@example.test", password: pass(), name:"Test Student", ...extra
+});
+const post = (client, action, body) => client.post("/api/"+action).set("X-NoteNest","1").send(body);
+const form = (client, action) => client.post("/api/"+action).set("X-NoteNest","1");
+const state = client => client.get("/api/state").expect(200).then(r=>r.body);
+async function pdf(pages=1) {
+  const doc = await PDFDocument.create();
+  for (let i=1; i<=pages; i++) doc.addPage().drawText("NoteNest test page "+i);
+  return Buffer.from(await doc.save());
+}
+async function fixture(t,services={},settings={}) {
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),"nn-test-"));
+  const admin=user("Admin");
+  const env={DATA_DIR:dir,ADMIN_EMAIL:admin.email,ADMIN_PASSWORD:admin.password,
+    SAMPLE_NOTES:"0",PUBLIC_APP_URL:"https://demo.example.test",...settings};
+  const app=await create(env,async()=>null,services);
+  t.after(async()=>{await app.locals.close(); await fs.rm(dir,{recursive:true,force:true});});
+  const sql=(query,...args)=>{
+    const db=new DatabaseSync(path.join(dir,"notenest.db"));
+    try {return db.prepare(query)[query.startsWith("SELECT")?"all":"run"](...args);}
+    finally {db.close();}
+  };
+  const login=async (details,register=false)=>{
+    const client=request.agent(app);
+    await post(client,"auth",{...details,register}).expect(200);
+    return client;
+  };
+  return {app, env, login, admin, sql, dir};
+}
+
+test("All 50 supplied modules, including 2 + 7 fourth-year subjects, are available without sample listings",async t=>{
+  const {app}=await fixture(t);
+  const {body}=await request(app).get("/api/modules").expect(200);
+  assert.equal(new Set(curriculum.map(m=>m[0])).size,50);
+  for (const [code,subject,year,semester] of curriculum) {
+    const m=body.modules.find(m=>m.code===code);
+    assert.deepEqual([m.subject,m.year,m.semester],[subject,year,semester]);
+  }
+  const final=body.modules.filter(m=>m.year===4);
+  assert.deepEqual([1,2].map(s=>final.filter(m=>m.semester===s).length),[2,7]);
+});
+
+test("Password changes keep the current session and revoke all other devices",async t=>{
+  const {login}=await fixture(t);
+  const details=user("Buyer");
+  const a=await login(details,true), b=await login(details);
+  const password=pass();
+  await post(a,"password",{current:details.password,password}).expect(200);
+  assert.equal((await state(a)).user.email,details.email);
+  assert.equal((await state(b)).user,undefined);
+  await post(b,"auth",details).expect(401);
+  await post(b,"auth",{...details,password}).expect(200);
+});
+
+test("Normal admin login, password reset and deactivation revoke student sessions", async t=>{
+  const {login,admin}=await fixture(t);
+  const staff=await login(admin);
+  const details=user("Seller");
+  const seller=await login(details,true);
+  const {id}= (await state(seller)).user;
+  const password=pass();
+  await post(staff,"adminResetPassword",{id,password}).expect(200);
+  assert.equal((await state(seller)).user,undefined);
+  await post(seller,"auth",{...details,password}).expect(200);
+  await post(staff,"toggleMember",{id}).expect(200);
+  assert.equal((await state(seller)).user,undefined);
+  await post(seller,"auth",{...details,password}).expect(401);
+});
+
+test("Recovery links work once for members and administrators without exposing a token in the API",async t=>{
+  const mail=[];
+  const {login,admin,app}=await fixture(t,{sendMail:(email,subject,text)=>mail.push({email,subject,text})});
+  const guest=request(app);
+  const unknown=await post(guest,"recover",{email:user("Buyer").email}).expect(200);
+  assert.equal(mail.length,0);
+  for (const person of [user("Seller"),admin]) {
+    const staff=person.role==="Admin";
+    const active=await login(person,!staff);
+    const result=await post(guest,"recover",{email:person.email,admin:staff}).expect(200);
+    assert.deepEqual(result.body,unknown.body);
+    const sent=mail.pop();
+    assert.equal(sent.email,person.email);
+    const link=new URL(sent.text.split("\n")[2]);
+    assert.equal(link.origin,"https://demo.example.test");
+    assert.equal(link.search,"");
+    const token=new URLSearchParams(link.hash.split("?")[1]).get("token");
+    const password=pass();
+    const body={token,password,admin:staff};
+    await post(guest,"reset",body).expect(200);
+    await post(guest,"reset",body).expect(400);
+    assert.equal((await state(active)).user,undefined);
+    await login({...person,password});
+  }
+});
+
+test("Maintenance blocks student access while the administrator can restore service",async t=>{
+  const {login,admin,app}=await fixture(t);
+  const staff=await login(admin), student=user("Buyer");
+  const client=await login(student,true);
+  await post(staff,"maintenance",{enabled:true}).expect(200);
+  assert.equal((await state(client)).maintenance,true);
+  await post(request(app),"auth",student).expect(503);
+  await login(admin);
+  await post(staff,"maintenance",{enabled:false}).expect(200);
+  await login(student);
+});
+
+test("Hosted mode requires HTTPS, disables terminal recovery and keeps private files off the web", async t=>{
+  const {app}=await fixture(t,{}, {NODE_ENV:"production",RECOVERY_MODE:"demo"});
+  await request(app).get("/healthz").expect(200);
+  await request(app).get("/api/state").expect(403);
+  const secure=r=>r.set("X-Forwarded-Proto","https");
+  for(const file of ["/.env","/data/notenest.db","/.git/config","/backend/server.js"])
+    await secure(request(app).get(file)).expect(404);
+  await secure(request(app).get("/api/state")).expect(200);
+  await secure(post(request(app),"recover",{email:user("Buyer").email})).expect(503);
+});
+
+test("Seller ID is checked, approved and removed. A targeted upload reaches the requesting buyer only",async t=>{
+  const {app,login,admin,sql,dir}=await fixture(t,{scan:async()=>true});
+  const staff=await login(admin), buyer=await login(user("Buyer"),true);
+  const other=await login(user("Buyer"),true);
+  const moduleId=(await state(buyer)).modules.find(m=>m.code==="TICT3142").id;
+  const fields={moduleId,title:"2026",kind:"Notes",agree:"on"};
+  await post(buyer,"request",fields).expect(200);
+  const seller=await login(user("Seller",{name:"Nila Perera"}),true);
+  const {requests,user:member,alerts}=await state(seller);
+  assert.equal(requests.length,1);
+  assert.equal(requests[0].buyer,undefined);
+  assert.equal(alerts.filter(a=>a.id===requests[0].noticeId).length,1);
+  assert.ok((await state(staff)).alerts.some(a=>a.kind==="material-request"));
+  const id=member.id;
+  await form(seller,"verify").field("registration","2025/DEMO/001").attach("identity",await pdf(),"sample.pdf").expect(200);
+  const key=sql("SELECT identityKey FROM users WHERE id=?",id)[0].identityKey;
+  await fs.access(path.join(dir,key));
+  await post(staff,"verifyDecision",{id,ok:true}).expect(409);
+  const ticket=await post(staff,"identity",{id}).expect(200);
+  const viewed=await staff.get(ticket.body.url).expect(200);
+  const receipt=viewed.headers["x-notenest-review"];
+  await post(staff,"screenIdentity",{id,receipt}).expect(200);
+  await post(staff,"review",{id,receipt,type:"identity",confirmed:true,checkedCard:true,checkedRecord:true}).expect(200);
+  await post(staff,"verifyDecision",{id,ok:true}).expect(200);
+  await assert.rejects(fs.access(path.join(dir,key)),{code:"ENOENT"});
+  const bytes=await pdf(4);
+  const upload=()=>form(seller,"listing").field({...fields,requestId:requests[0].id,
+    price:"100",description:"Social and Professional Issues in IT"}).attach("pdf",bytes,"notes.pdf");
+  await upload().expect(200);
+  const {body}=await request(app).get("/api/catalogue").expect(200);
+  const [item]=body.listings;
+  assert.equal(item.title,fields.title);
+  assert.equal(item.fileKey,undefined);
+  const link=(await state(buyer)).alerts.find(a=>a.kind==="request-match");
+  assert.equal(link.listingId,item.id);
+  assert.equal((await state(other)).alerts.some(a=>a.listingId===item.id),false);
+  const update=(await state(seller)).alerts.find(a=>a.kind==="request-upload");
+  assert.ok(update && !update.listingId);
+  const preview=await request(app).get("/api/catalogue/"+item.id+"/preview").expect(200);
+  assert.equal((await PDFDocument.load(preview.body)).getPageCount(),2);
+  await upload().expect(409);
+  assert.ok((await state(staff)).alerts.some(a=>a.kind==="duplicate-pdf"));
+});
+
+test("The server refuses uploads on failed or unavailable scanning",async t=>{
+  let verdict=false;
+  const {login,sql}=await fixture(t,{scan:async()=>verdict});
+  const seller=await login(user("Seller"),true);
+  const send=async code=>form(seller,"verify").field("registration","2025/TEST/333")
+    .attach("identity",await pdf(),"sample.pdf").expect(code);
+  await send(422);
+  verdict=undefined;
+  await send(503);
+  assert.equal(sql("SELECT * FROM identityClaims").length,0);
+});

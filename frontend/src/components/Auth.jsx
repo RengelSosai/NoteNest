@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import api from "../api";
 import { Field, Form } from "./Common";
 import {
   FieldIcon,
@@ -7,10 +8,7 @@ import {
 } from "./AccountFields";
 
 export default function Auth({
-  hosted,
   inline = false,
-  localDemo = false,
-  send,
   error,
   clear,
   admin,
@@ -24,13 +22,10 @@ export default function Auth({
   const initialRole = intent === "upload" ? "Seller" : "Buyer";
   const [choice, setChoice] = useState(initialRole);
   const role = choice === "Both" ? initialRole : choice;
-  const recoveryParams = new URLSearchParams(location.hash.split("?")[1]);
-  const linkToken = !admin ? recoveryParams.get("recovery") : null;
-  const [email, setEmail] = useState(linkToken ? recoveryParams.get("email") || "" : "");
-  const [method,setMethod] = useState(linkToken ? "link" : "otp");
-  const [challenge,setChallenge] = useState(null);
-  const [resending,setResending] = useState(false);
-  const [step, setStep] = useState(linkToken ? "reset" : "login");
+  const [email, setEmail] = useState("");
+  const [step, setStep] = useState("login");
+  const [status, setStatus] = useState("");
+  const [problem, setProblem] = useState("");
   const validation = useAccountValidation(email, error ? clear : undefined);
   const { issues } = validation;
   const register = step === "register";
@@ -38,9 +33,8 @@ export default function Auth({
   const recovery = !login && !register;
 
   function go(next) {
-    if (next === "login" && linkToken) { location.hash = "login"; }
     clear();
-    setChallenge(null);
+    setProblem("");
     setStep(next);
     validation.clear();
     window.scrollTo(0, 0);
@@ -49,22 +43,16 @@ export default function Auth({
     login: admin ? "Admin login" : "Student login",
     register: "Create an account",
     recover: "Forgot password?",
-    reset: "Reset password",
-    sent: "Check your email",
+    sent: "Reset link requested",
   };
   const actions = {
     login: "Log in",
     register: "Create account",
-    recover: "Request code",
-    reset: "Reset password",
+    recover: "Send reset link",
   };
   let hint = "Use one account to find, request and share notes.";
-  if (step === "recover")
-    hint =
-      admin ? "Recover access using the server recovery code." : "Choose email verification code or recovery link.";
-  else if (step === "sent") hint = "Open the recovery link to reset your password.";
-  else if (step === "reset")
-    hint = linkToken ? "Choose a new password." : "Enter your recovery code and choose a new password.";
+  if (step === "recover") hint = "Enter your account email to request a one-time reset link.";
+  else if (step === "sent") hint = "The link expires in 15 minutes.";
   else if (admin) hint = "Enter your admin email and password.";
   else if (register) hint = "Choose Buyer, Seller or both with one email.";
   else if (intent === "upload")
@@ -78,52 +66,33 @@ export default function Auth({
   else if (intent === "browse")
     hint = "After login, you’ll return to your search results.";
 
-  async function submit(form, resend=false) {
-    const fields = Object.fromEntries(form);
-    if (!recovery) {
-      if (resend) {
-        delete fields.emailCode;
-        delete fields.confirmPassword;
-      }
-      const result = await onLogin({
-        ...fields,
-        register,
-        role: register ? role : admin ? "Admin" : "Student",
-        intent,
-        both: register && choice === "Both",
-      });
-      if (result?.emailRequired) {
-        setChallenge({...result,resend});
-        return false;
-      }
-      return result;
+  async function submit(form) {
+    setProblem("");
+    if (!recovery) return onLogin({
+      ...Object.fromEntries(form), register, intent,
+      role: register ? role : admin ? "Admin" : "Student",
+      both: register && choice === "Both",
+    });
+    try {
+      const result = await api("recover", {email, admin:!!admin});
+      setStatus(result.message);
+      go("sent");
+      return true;
+    } catch (e) {
+      setProblem(e.message);
+      return false;
     }
-    if (!admin) { fields.email = email; fields.method = method; if (step === "reset" && linkToken) fields.token = linkToken; }
-    const ok = await send(admin && step === "reset" ? "admin-recovery" : step, fields);
-    if (ok) {
-      if (step === "recover" && method === "link") { go("sent"); }
-      else if (step === "reset" && linkToken) { location.hash = "login"; }
-      else go(step === "recover" ? "reset" : "login");
-    }
-    return ok;
   }
 
-  const practiceAddress = (email.split("@")[0].replace(/[^a-zA-Z0-9_-]/g,"").slice(0,40) || "student") + "@example.test";
-  const showPractice = false;
-  const practiceButton = <button type="button" className="textAction" onClick={()=>{
-    setEmail(practiceAddress);
-    validation.clear();
-    clear();
-  }}>Use {practiceAddress} for practice</button>;
-
   const accountForm = step === "sent" ? (
-    <p>If an eligible account exists, a recovery link will be sent. Check your inbox and spam folder. In local demo mode, check the server CMD instead.</p>
-  ) : step === "recover" && admin ? (
-    <div className="demoMailHint"><strong>Administrator recovery</strong><p>On the server, run <code>npm run admin:recovery</code>. Enter the code within 10 minutes.</p><button type="button" onClick={() => go("reset")}>Enter recovery code</button></div>
+    <div role="status">
+      <p>{status}</p>
+      {inline && <button onClick={() => go("login")}>Back to login</button>}
+    </div>
   ) : (
     <Form
       key={step}
-      submit={challenge ? (register ? "Verify and create account" : "Verify and log in") : step === "recover" ? (method === "otp" ? "Send OTP" : "Send recovery link") : actions[step]}
+      submit={actions[step]}
       validation={validation}
       onSend={form => submit(form)}
     >
@@ -145,7 +114,6 @@ export default function Auth({
         </fieldset>
       )}
       {register && <Field name="name" label="Full name" />}
-      {step !== "reset" ? (
         <label>
           Email address
           <span className="entryField">
@@ -159,30 +127,20 @@ export default function Auth({
               aria-describedby={issues.email ? "emailError" : undefined}
               aria-invalid={!!issues.email}
               value={email}
-              onChange={(e) => {setChallenge(null); setEmail(e.target.value);}}
+              onChange={(e) => {setProblem(""); setEmail(e.target.value);}}
             />
           </span>
         </label>
-      ) : (
-        linkToken ? null : <Field label={admin ? "Administrator recovery code" : "6-digit email verification code"} name="token" />
-      )}
-      {step === "recover" && !admin && <fieldset className="accountOptions"><legend>Recovery method</legend>{[["otp","Email verification code (OTP)"],["link","Email recovery link"]].map(([value,label])=><label key={value}><input type="radio" name="method" value={value} checked={method===value} onChange={()=>setMethod(value)}/>{label}</label>)}</fieldset>}
-      {step === "reset" && !admin && !linkToken && <p>Check your email for the code. It expires in 5 minutes. <button type="button" className="textAction" onClick={()=>go("recover")}>Request another code</button></p>}
-      {showPractice && !error && <div className="demoMailHint">
-        <strong>Practice mode</strong>
-        <p>Email is off. Use a practice address to get a code in Command Prompt.</p>
-        {practiceButton}
-      </div>}
       {issues.email && (
         <p id="emailError" className="fieldIssue" role="alert">
-          Enter a valid email address.
+          {issues.email}
         </p>
       )}
       {step !== "recover" && (
         <>
           <PasswordField
             name="password"
-            label={step === "reset" ? "New password" : "Password"}
+            label="Password"
             issue={issues.password}
             newPassword={!login}
           >
@@ -199,7 +157,7 @@ export default function Auth({
           {!login && (
             <PasswordField
               name="confirmPassword"
-              label={register ? "Confirm password" : "Confirm new password"}
+              label="Confirm password"
               issue={issues.confirmPassword}
               newPassword
             />
@@ -211,38 +169,8 @@ export default function Auth({
           Selling requires student ID verification.
         </p>
       )}
-      {challenge && (
-        <div className="emailChallenge">
-          <label>
-            Verification code
-            <span id="deliveryHint" role="status">
-              {challenge.local ? "Find your practice code in the Command Prompt running NoteNest." :
-                <>Check your inbox at <strong>{email}</strong>.</>}
-              {" "}Expires in 10 minutes.
-              {challenge.reused && " Use the last code. You can request another after one minute."}
-            </span>
-            <input key={String(challenge.resend)} name="emailCode" autoFocus required
-              inputMode="numeric" pattern="[0-9]{6}" autoComplete="one-time-code" maxLength={6}
-              placeholder="6 digits" aria-describedby="deliveryHint" />
-          </label>
-          <button type="button" className="textAction" disabled={resending}
-            onClick={async e=>{
-              const form=e.currentTarget.form;
-              form.elements.emailCode.value="";
-              form.elements.emailCode.focus();
-              setResending(true);
-              try {await submit(new FormData(form),true);} finally {setResending(false);}
-            }}>
-            {resending ? "Requesting code…" : "Request another code"}
-          </button>
-        </div>
-      )}
-      {error && (
-        <div className="formError" role="alert">
-          {error}
-          {showPractice && practiceButton}
-        </div>
-      )}
+      {(problem || error) && <div className="formError" role="alert">{problem || error}</div>}
+      {inline && recovery && <button type="button" onClick={() => go("login")}>Back to login</button>}
     </Form>
   );
   if (inline) return <><p>{hint}</p>{accountForm}</>;
@@ -353,4 +281,50 @@ function StudentPortrait() {
       </g>
     </svg>
   );
+}
+
+// A recovery link also works if another account is already signed in.
+// Keep the bearer token in memory only and remove it from browser history.
+export function RecoveryRoute({children}) {
+  const [link, setLink] = useState(() => readLink());
+  const [error,setError] = useState("");
+  const [done,setDone] = useState(false);
+  const validation = useAccountValidation("", () => setError(""));
+  function readLink() {
+    return location.hash.startsWith("#reset-password?")
+      ? new URLSearchParams(location.hash.split("?")[1]) : null;
+  }
+  React.useEffect(() => {
+    function navigate() {
+      setError("");
+      setDone(false);
+      setLink(readLink());
+    }
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, []);
+  React.useEffect(() => {
+    if (link) history.replaceState(null, "", location.pathname + location.search);
+  }, [link]);
+  if (!link) return children;
+  const admin = link.get("admin") === "1";
+  return <main className="loginPage">
+    <div className="loginPanel">
+      <StudentPortrait />
+      <h1>{done ? "Password changed" : "Reset password"}</h1>
+      {done ? <p role="status">You can now log in with your new password.</p> :
+        <Form validation={validation} submit="Reset password" onSend={async form => {
+          try {
+            await api("reset", {token:link.get("token"), password:form.get("password"), admin});
+            setDone(true);
+            return true;
+          } catch(e) { setError(e.message); return false; }
+        }}>
+          <PasswordField name="password" label="New password" newPassword issue={validation.issues.password}/>
+          <PasswordField name="confirmPassword" label="Confirm new password" newPassword issue={validation.issues.confirmPassword}/>
+          {error && <p role="alert" className="formError">{error}</p>}
+        </Form>}
+      <p className="loginFooter"><a href={admin ? "#admin-login" : "#login"}>Back to login</a></p>
+    </div>
+  </main>;
 }

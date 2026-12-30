@@ -4,13 +4,14 @@
   "version": "1.0.0",
   "scripts": {
     "start": "node scripts/setup.js && node scripts/build.js && node --env-file=.env backend/server.js",
-    "test": "node node_modules/jest/bin/jest.js --runInBand",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
     "build": "node scripts/build.js",
     "setup:email": "node scripts/setup-email.js",
     "check:av": "node --env-file-if-exists=.env scripts/check-antivirus.js",
     "start:host": "node backend/server.js --hosted",
     "start:mysql": "node scripts/setup.js && node scripts/build.js && node --env-file=.env backend/server.js --mysql",
-    "admin:recovery": "node --env-file-if-exists=.env scripts/admin-recovery.js"
+    "dev": "npm start",
+    "build:netlify": "node scripts/netlify.js"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.2.1",
@@ -25,11 +26,13 @@
   },
   "devDependencies": {
     "esbuild": "0.25.12",
-    "jest": "29.7.0",
     "supertest": "7.3.2"
   },
   "optionalDependencies": {
     "@aws-sdk/client-s3": "^3.900.0",
     "@aws-sdk/s3-request-presigner": "^3.900.0"
+  },
+  "engines": {
+    "node": ">=24.14.0"
   }
 }

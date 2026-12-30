@@ -63,7 +63,6 @@ async function create(env = process.env, recognize = readText, services = {}) {
     dir,
     env.MYSQL_URL,
   );
-  const auth = require("./signInSecurity")({env,isHosted,check,sendMail:services.sendMail});
   const uploads = require("./antivirus").uploadSecurity({env,check,scan:services.scan});
   app.get("/healthz", async (_req, res) => {
     res.set("Cache-Control", "no-store");
@@ -77,13 +76,23 @@ async function create(env = process.env, recognize = readText, services = {}) {
   });
   const files = services.files || require("./storage")(dir, env.S3_BUCKET);
   const cleanup = require("./identityCleanup")({sql,transaction,files});
-  app.locals.close = async () => { auth.close?.(); await cleanup.stop(); await close(); };
+  app.locals.close = async () => { await cleanup.stop(); await close(); };
   if (
     (env === process.env || isHosted) &&
     env.SAMPLE_NOTES !== "0" &&
     !env.S3_BUCKET
   )
     await require("../database/samples")({ sql, insert, files });
+  // Requests from older installations can predate the curriculum import.
+  await transaction(async ({sql,insert}) => {
+    const ready = await sql(`SELECT r.id,r.buyer,r.kind,r.title,m.id AS moduleId,m.code FROM requests r
+      JOIN modules m ON m.code=r.requestedCode WHERE r.moduleId IS NULL AND r.status='Open'`);
+    for (const request of ready) {
+      await sql("UPDATE requests SET moduleId=?,requestedCode=NULL WHERE id=?",request.moduleId,request.id);
+      await requestAlerts.announce({sql,insert},request,true);
+      await requestAlerts.existing({sql,insert},request);
+    }
+  });
   const one = async (...args) => (await sql(...args))[0];
   const profiles = require("./profiles")({ one, sql, insert, check });
   const identityTickets = new Map();
@@ -155,8 +164,8 @@ async function create(env = process.env, recognize = readText, services = {}) {
       if (previous) {
         // The server owner can move the default fictional admin to a real inbox.
         // Never create a second administrator or overwrite the existing password.
-        if (previous.email !== "admin@notenest.test" || !env.SMTP_HOST || email.endsWith(".test") || emailIssue(email))
-          throw Error("Use the existing ADMIN_EMAIL. Only the default demo admin can migrate to a real mailbox with SMTP.");
+        if (previous.email !== "admin@notenest.test" || (!env.SMTP_HOST && !env.BREVO_API_KEY) || email.endsWith(".test") || emailIssue(email))
+          throw Error("Use the existing ADMIN_EMAIL. Only the default demo admin can migrate to a real mailbox with email delivery configured.");
         await sql("UPDATE users SET email=?,sessionVersion=sessionVersion+1 WHERE id=? AND role='Admin'",
           email,previous.id);
       } else {
@@ -194,7 +203,7 @@ async function create(env = process.env, recognize = readText, services = {}) {
       const route = req.path.toLowerCase().replace(/\/+$/, "");
       const adminLogin = route === "/auth" && req.body?.role === "Admin" && !req.body.register;
       const allowed = ["/maintenance", "/logout", "/state"].includes(route) ||
-        adminLogin || route === "/admin-recovery" || (req.user?.role === "Admin" && !["/auth", "/recover", "/reset"].includes(route));
+        adminLogin || (["/recover","/reset"].includes(route) && req.body?.admin === true) || (req.user?.role === "Admin" && !["/auth", "/recover", "/reset"].includes(route));
       check(allowed, "Website is in maintenance mode. Please try again later.", 503);
     }
     if (isMember(req.user?.role)) {
@@ -225,27 +234,7 @@ async function create(env = process.env, recognize = readText, services = {}) {
   app.post("/api/logout", (req, res) =>
     req.session.destroy(() => res.json({})),
   );
-  require("./memberRecovery")({app,env,isHosted,one,sql,hash,check});
-  // Only a server operator can issue this high-entropy, short-lived code.
-  app.post("/api/admin-recovery", async (req, res) => {
-    const { token, password } = req.body || {};
-    const email = canonicalEmail(env.ADMIN_EMAIL);
-    checkAccountField(passwordIssue(password, true, email));
-    check(typeof token === "string" && /^[a-f0-9]{48}$/.test(token), "Invalid or expired recovery code.", 400);
-    const file = path.join(dir, "admin-recovery.json");
-    let record;
-    try { record = JSON.parse(fs.readFileSync(file, "utf8")); } catch {}
-    const digest = crypto.createHash("sha256").update(token).digest("hex");
-    check(record && record.email === email && record.expires > Date.now() && record.digest === digest,
-      "Invalid or expired recovery code.", 400);
-    // Consume synchronously before any await to prevent replay in this server instance.
-    fs.unlinkSync(file);
-    const account = await one("SELECT id FROM users WHERE email=? AND role='Admin' AND active=1", email);
-    check(account, "Administrator account unavailable.", 400);
-    await sql("UPDATE users SET password=?,sessionVersion=sessionVersion+1 WHERE id=? AND role='Admin'", await hash(password), account.id);
-    req.session.revoke(account.id);
-    res.json({message:"Administrator password reset. Log in with your new password."});
-  });
+  require("./memberRecovery")({app, env, isHosted, one, sql, hash, check, sendMail:services.sendMail});
   app.post("/api/auth", async (req, res) => {
     const { name, password, role, register, intent } = req.body || {},
       email = canonicalEmail(req.body?.email);
@@ -337,8 +326,8 @@ async function create(env = process.env, recognize = readText, services = {}) {
   });
   app.get("/api/state", async (req, res) => {
     const u = req.user;
-    if (req.maintenance && u?.role !== "Admin") return res.json({maintenance:true,...(auth.localDemo ? {localDemo:true} : {})});
-    if (!u) return res.json(isHosted ? { hosted: true } : auth.localDemo ? {localDemo:true} : {});
+    if (req.maintenance && u?.role !== "Admin") return res.json({maintenance:true});
+    if (!u) return res.json(isHosted ? { hosted: true } : {});
     const admin = u.role === "Admin";
     u.photo = (await one("SELECT photo FROM avatars WHERE id=?", u.id))?.photo;
     u.profile = await profiles.get(u);
@@ -761,7 +750,7 @@ async function create(env = process.env, recognize = readText, services = {}) {
           await hash(b.password),u.id,req.session.version,
         );
         check((changed.affectedRows ?? changed.changes)===1,"Sign in again before changing the password.",401);
-        resets.delete(u.id);
+
         req.session.revoke(u.id);
         req.session.login(u.id,u.role,req.session.version+1);
         break;
@@ -1338,7 +1327,7 @@ async function create(env = process.env, recognize = readText, services = {}) {
         check(account, "Active student account required.", 404);
         checkAccountField(passwordIssue(b.password, true, account.email));
         await sql("UPDATE users SET password=?,sessionVersion=sessionVersion+1 WHERE id=? AND active=1 AND role IN ('Buyer','Seller')", await hash(b.password), id);
-        resets.delete(id);
+
         req.session.revoke(id);
         message = "Password reset. Existing sessions have been revoked.";
         break;
@@ -1351,7 +1340,7 @@ async function create(env = process.env, recognize = readText, services = {}) {
         );
         if (toggled.affectedRows ?? toggled.changes) {
           req.session.revoke(id);
-          resets.delete(id);
+
         }
         break;
       case "requestModule": {
@@ -1378,6 +1367,8 @@ async function create(env = process.env, recognize = readText, services = {}) {
         );
         const code = text("code", 32).toUpperCase().replace(/[ -]/g, "");
         check(code.length > 0, "Enter the module code.", 400);
+        check([1,2,3,4].includes(Number(b.year)) && [1,2].includes(Number(b.semester)),
+          "Choose a year from 1 to 4 and semester 1 or 2.",400);
         await transaction(async ({ insert, sql }) => {
           const moduleId = await insert("modules", {
             code,

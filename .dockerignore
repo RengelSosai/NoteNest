@@ -1,0 +1,12 @@
+*
+!backend/
+!database/
+!frontend/
+!shared/
+!scripts/
+!package.json
+!package-lock.json
+frontend/public/app.js
+**/*.db*
+**/.env*
+**/student-register.json

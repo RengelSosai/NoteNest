@@ -160,13 +160,16 @@ export function BuyerLink({alert, user, published, open}) {
     : <span>Material unavailable</span>;
 }
 
-export function Notifications({ alerts, user, goto, viewRequest, switchToSeller, published, open }) {
+export function Notifications({ alerts, user, goto, viewRequest, canUpload, switchToSeller, published, open }) {
   const latest = latestDecision(alerts, user);
 
   return (
     <div className="inbox" aria-live="polite" aria-relevant="additions">
       {!alerts.length && <p>You have no notifications yet.</p>}
       {alerts.map((a) => {
+        const request = a.kind === "material-request";
+        const respond = request && user.role === "Seller" ? () => viewRequest(a) :
+          request && user.role === "Buyer" && user.access === "Both" ? () => switchToSeller(a) : null;
         const approved = a.kind === "seller-approved";
         const date = new Date(Number(a.createdAt));
         return (
@@ -182,7 +185,8 @@ export function Notifications({ alerts, user, goto, viewRequest, switchToSeller,
                   timeStyle: "short",
                 })}
               </time>
-              <p>{a.message}</p>
+              {respond ? <button type="button" className="requestNotice" onClick={respond}>{a.message}</button> :
+                <p>{a.message}</p>}
             </div>
             <BuyerLink alert={a} user={user} published={published} open={open} />
             {a.kind === "module-suggestion" && user.role === "Admin" && (
@@ -192,10 +196,10 @@ export function Notifications({ alerts, user, goto, viewRequest, switchToSeller,
               <button onClick={() => goto("Approvals")}>View approvals</button>
             )}
             {a.kind === "material-request" && user.role === "Seller" && (
-              <button onClick={() => viewRequest(a)}>View request</button>
+              <button onClick={respond}>{canUpload(a) ? "Upload for this request" : "View request"}</button>
             )}
             {a.kind === "material-request" && user.role === "Buyer" && user.access === "Both" && (
-              <button onClick={switchToSeller}>Switch to Seller</button>
+              <button onClick={respond}>Switch to Seller</button>
             )}
             {a === latest &&
               (user.role === "Seller" ? (
@@ -204,7 +208,7 @@ export function Notifications({ alerts, user, goto, viewRequest, switchToSeller,
                 </button>
               ) : (
                 user.access === "Both" && (
-                  <button onClick={switchToSeller}>Switch to Seller</button>
+                  <button onClick={respond}>Switch to Seller</button>
                 )
               ))}
           </article>

@@ -5,7 +5,7 @@ const { parseEnv } = require("node:util");
 const { createInterface } = require("node:readline/promises");
 const { Writable } = require("node:stream");
 const { canonicalEmail, emailIssue } = require("../shared/accountValidation");
-const { mailTransport } = require("../backend/signInSecurity");
+const { mailTransport } = require("../backend/mail");
 
 // Keep arbitrary unrelated settings, including custom storage and antivirus options.
 function applySettings(original, updates) {
@@ -20,7 +20,7 @@ function applySettings(original, updates) {
   const parsed=parseEnv(result);
   for (const [key,value] of Object.entries({...current,...updates})) {
     if (key!=="ADMIN_TOTP_SECRET" && parsed[key]!==value)
-      throw Error("Cannot update this .env format safely. Follow SECURITY-SETUP.md to configure mail manually.");
+      throw Error("Cannot update this .env format safely. Follow README.md to configure mail manually.");
   }
   return result;
 }
@@ -32,9 +32,9 @@ async function configure({ask, verify=async settings=>mailTransport(settings).ve
   if (current.NODE_ENV==="production" || current.RAILWAY_PROJECT_ID ||
       process.env.NODE_ENV==="production" || process.env.RAILWAY_PROJECT_ID)
     throw Error("Set the email settings through your hosting provider.");
-  const sender=canonicalEmail(await ask("Gmail address that will send the codes: "));
+  const sender=canonicalEmail(await ask("Gmail address that will send password reset links: "));
   if (emailIssue(sender) || !sender.endsWith("@gmail.com"))
-    throw Error("Enter a Gmail address. For other providers use SECURITY-SETUP.md.");
+    throw Error("Enter a Gmail address. For other providers use README.md.");
   const previous=canonicalEmail(current.ADMIN_EMAIL);
   const fixed=previous && previous!=="admin@notenest.test";
   const admin=fixed ? previous : canonicalEmail(await ask(
@@ -60,7 +60,7 @@ async function configure({ask, verify=async settings=>mailTransport(settings).ve
   const settings={
     ADMIN_EMAIL:admin,
     SMTP_HOST:"smtp.gmail.com",SMTP_PORT:"465",SMTP_USER:sender,
-    SMTP_FROM:sender,SMTP_PASSWORD:password,LOCAL_EMAIL_DEMO:"0",LOCAL_RECOVERY:"0",
+    SMTP_FROM:sender,SMTP_PASSWORD:password,RECOVERY_MODE:"email",
   };
   if (!current.ADMIN_PASSWORD) settings.ADMIN_PASSWORD=crypto.randomBytes(18).toString("base64url");
   const updated=applySettings(original,settings);

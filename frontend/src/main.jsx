@@ -1,4 +1,4 @@
-import Auth from "./components/Auth";
+import Auth, { RecoveryRoute } from "./components/Auth";
 import ActivityHistory, {historyCategory} from "./components/ActivityHistory";
 import ApprovalHistory, {approvalDate} from "./components/ApprovalHistory";
 import React, { useState, useEffect } from "react";
@@ -52,7 +52,7 @@ import {
 } from "./components/Verification";
 import faculties from "../../database/faculties.json";
 import pdfLimits from "../../shared/pdfLimitsMB.json";
-import ModulePicker, {moduleMatches, ModuleSuggestions, cleanCode} from "./components/ModulePicker";
+import ModulePicker, {moduleMatches, ModuleSuggestions, cleanCode, TermFilters, ModuleOptions, inTerm} from "./components/ModulePicker";
 
 function App() {
   const requestForm = React.useRef(null);
@@ -218,7 +218,6 @@ function App() {
     try {
       notify("");
       const out = await api(action, body, onProgress);
-      if (action === "auth" && out.emailRequired) return out;
       if (out.url) {
         if (action === "file" && !body.proof)
           trackDownload({ id: body.id, time: Date.now() });
@@ -312,7 +311,7 @@ function App() {
           <button className="primary" onClick={refresh}>Check again</button>
           <details>
             <summary>Admin login</summary>
-            <Auth inline admin hosted localDemo={data.localDemo} error={message} clear={() => notify("")}
+            <Auth inline admin error={message} clear={() => notify("")}
               send={send} onLogin={body => send("auth",body,"")} />
           </details>
         </section>
@@ -321,7 +320,6 @@ function App() {
   if (!u)
     return (
       <PublicSite
-        localDemo={data.localDemo}
         catalogueVersion={guestVersion}
         hosted={data.hosted}
         send={send}
@@ -392,13 +390,28 @@ function App() {
     mine = listings.filter((x) => x.owner === u.id),
     current = listings.find((x) => x.id === choice),
     published = listings.filter((x) => x.status === "Published");
-  async function changeMode(role) {
+  const canRespond = (r, user) => r && r.status === "Open" && r.moduleId &&
+    !r.responded && !r.mine && user.role === "Seller" && user.verification === "Verified";
+  async function changeMode(role, alert) {
     if (switching || admin || role === u.role) return;
     setSwitching(true);
     try {
       notify("");
       await api("mode", { role });
       const nextData = await api("state");
+      if (alert && nextData.user?.id === u.id && role === "Seller") {
+        const r = nextData.requests.find(r => r.noticeId === alert.id);
+        const upload = canRespond(r,nextData.user);
+        load(nextData);
+        setTrail([]);
+        setDraft(null);
+        setRequestFilter(r ? {id:r.id} : {scope:"all"});
+        pick(upload ? r.id : null);
+        select(upload ? r.kind : "Notes");
+        setPage(upload ? "Upload" : "Requests");
+        window.scrollTo(0,0);
+        return;
+      }
       const keepResource =
         tab === "Resource" &&
         current &&
@@ -889,6 +902,7 @@ function App() {
     if (scope === "pending" && (r.status !== "Open" || r.responded || r.mine)) return false;
     if (scope === "responses" && (!r.responded || (buyer && !r.mine))) return false;
     const m = mod(r.moduleId);
+    if (!inTerm(m, requestFilter)) return false;
     if (requestFilter.moduleId && r.moduleId !== requestFilter.moduleId) return false;
     const code = r.requestedCode || m.code;
     return cleanCode(code).includes(cleanCode(query)) ||
@@ -944,10 +958,11 @@ function App() {
               <input type="search" placeholder="Module, topic or year" value={query}
                 onChange={e => setRequestFilter({...requestFilter,scope,query:e.target.value})} />
             </label>
+            <TermFilters value={requestFilter} onChange={v => setRequestFilter({...v, moduleId:""})} />
             <label>Filter by module
               <select value={requestFilter.moduleId || ""} onChange={e => setRequestFilter({...requestFilter,scope,query,moduleId:e.target.value})}>
                 <option value="">All modules</option>
-                {modules.map(m => <option key={m.id} value={m.id}>{m.code} · {m.subject}</option>)}
+                <ModuleOptions modules={modules.filter(m => inTerm(m,requestFilter))} />
               </select>
             </label>
             <label>Show
@@ -959,7 +974,7 @@ function App() {
               </select>
             </label>
           </div>)}
-        {!visibleRequests.length && <p role="status">{query || requestFilter.id || requestFilter.moduleId ? "No matching requests." :
+        {!visibleRequests.length && <p role="status">{query || requestFilter.id || requestFilter.moduleId || requestFilter.year || requestFilter.semester ? "No matching requests." :
           seller && scope === "pending" ? "No requests need a response right now." :
           scope === "responses" ? "No matches yet." : "No requests yet."}</p>}
         {visibleRequests.map((r) => {
@@ -989,6 +1004,8 @@ function App() {
               </div>
               {r.requestedCode && <p>Awaiting a module directory entry.</p>}
               <h3>{r.title}</h3>
+              {seller && r.status === "Open" && !r.responded && !r.mine && r.moduleId &&
+                u.verification !== "Verified" && <p>Complete student ID verification on your dashboard to upload a response.</p>}
               {buyer && r.mine && r.moduleId && !r.responded && r.status === "Open" && (
                 <button onClick={() => send("recheck", {id:r.id})}>Check again</button>
               )}
@@ -1332,9 +1349,10 @@ function App() {
         published={published}
         open={open}
         goto={goto}
+        canUpload={alert => canRespond(requests.find(r => r.noticeId === alert.id),u)}
         viewRequest={alert => {
           const target = requests.find(r => r.noticeId === alert.id);
-          if (target && target.status === "Open" && target.moduleId && !target.responded && !target.mine && u.verification === "Verified") {
+          if (canRespond(target,u)) {
             select(target.kind);
             open(target.id, "Upload");
           } else {
@@ -1342,7 +1360,7 @@ function App() {
             setRequestFilter(target ? {id:target.id} : {scope:"all"});
           }
         }}
-        switchToSeller={() => changeMode("Seller")}
+        switchToSeller={alert => changeMode("Seller",alert)}
       />
     );
   if (tab === "Profile")
@@ -1637,7 +1655,7 @@ function App() {
 }
 createRoot(document.getElementById("root")).render(
   <Site>
-    <App />
+    <RecoveryRoute><App /></RecoveryRoute>
   </Site>,
 );
 

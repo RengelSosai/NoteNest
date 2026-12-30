@@ -410,32 +410,7 @@
   .withHistory h1 { font-size:clamp(24px,7vw,32px); }
 }
 
-/* Email verification */
-.emailChallenge {
-  border:1px solid #c5dcd1; border-radius:14px; padding:15px 16px 6px;
-  margin:16px 0; background:#f2f8f5; text-align:left; overflow-wrap:anywhere;
-}
-.emailChallenge label span {
-  display:block; font-size:14px; color:#435f56; font-weight:400; line-height:1.45;
-  margin:5px 0 10px;
-}
-.emailChallenge input[name=emailCode] {
-  margin-bottom:6px; font-size:18px; font-variant-numeric:tabular-nums; letter-spacing:.15em;
-}
-.emailChallenge .textAction { margin:0; padding:2px; }
-.emailChallenge strong, .emailChallenge code { color: #214b40; }
-.maintenancePage .emailChallenge { margin-top: 8px; }
 .maintenancePage .formError { color: #933818; }
-
-.demoMailHint {
-  background:#f1f7f3; border:1px solid #d0e4d9; border-radius:12px;
-  margin:0 0 18px; padding:12px 16px; font-size:14px; text-align:left; color:#304f46;
-}
-.loginPanel .demoMailHint p { margin:3px 0; line-height:1.45; }
-.loginPanel :is(.demoMailHint,.formError) .textAction {
-  display:block; text-decoration:underline; margin:6px 0 0; padding:0; overflow-wrap:anywhere;
-}
-.maintenancePage .emailChallenge strong { font-size: inherit; }
 .maintenancePage label > .entryField > svg { display: none; }
 
 /* Keep password recovery aligned in both normal and maintenance login. */
