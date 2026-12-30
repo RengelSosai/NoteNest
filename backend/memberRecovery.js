@@ -59,17 +59,17 @@ module.exports = ({ app, env, isHosted, one, sql, transaction, notifyAdmins, has
     return transaction(async ({sql,insert,lock}) => {
       const [account] = await sql(
         "SELECT id,email,role,sessionVersion FROM users WHERE email=? AND active=1" + lock,email);
-      if (!account || (admin ? account.role!=="Admin" || email!==canonicalEmail(env.ADMIN_EMAIL)
+      if (!account || canonicalEmail(account.email)!==email || (admin ? account.role!=="Admin" || email!==canonicalEmail(env.ADMIN_EMAIL)
                             : !["Buyer","Seller"].includes(account.role))) return;
       const {id,sessionVersion} = account;
-      if ((await sql(
+      if (manual && (await sql(
         "SELECT id FROM passwordResets WHERE id=? AND sessionVersion=? AND requestId IS NOT NULL AND createdAt>?",
         id,sessionVersion,Date.now()-day)).length) return;
       await sql("DELETE FROM passwordResets WHERE id=?",id);
       if (manual) {
         await insert("passwordResets",{id,sessionVersion,requestId:crypto.randomUUID()});
         await notifyAdmins({sql,insert},"password-reset",
-          email + " requested a password reset. Verify the student's identity before creating a link.");
+          account.email + " requested a password reset. Verify the student's identity before creating a link.");
         return;
       }
       const ticket = makeLink(admin);
@@ -89,7 +89,7 @@ module.exports = ({ app, env, isHosted, one, sql, transaction, notifyAdmins, has
     limit("email:"+email, 1, minute);
     const ticket = await record(email,admin,mode==="review");
     if (mode==="review") {
-      return res.json({review:true,message:"If this email belongs to an active student account, the admin will review your request. Check that inbox for a link after approval."});
+      return res.json({review:true,message:"If this address is registered, the admin will review your request and email a one-time link to that address."});
     }
     if (ticket) {
       if (local) console.log("[Private local reset link] " + ticket.link);
@@ -113,7 +113,7 @@ module.exports = ({ app, env, isHosted, one, sql, transaction, notifyAdmins, has
       }
     }
     res.json({local, message:local ? "Open the private reset link in the terminal running NoteNest."
-      : "Check your inbox and spam folder. If delivery fails, the admin can review your request."});
+      : "If this address is registered, check your email and spam folder for a one-time reset link."});
   });
 
   const openRequests = ` FROM passwordResets p JOIN users u ON p.id=u.id

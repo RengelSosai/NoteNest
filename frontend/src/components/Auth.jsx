@@ -34,7 +34,6 @@ export default function Auth({
   const login = step === "login";
   const recovery = !login && !register;
   const delivery = admin ? recoveryOptions?.admin : recoveryOptions?.student;
-  const review = delivery === "review";
   const [requestedReview, setRequestedReview] = useState(false);
 
   function go(next) {
@@ -54,13 +53,12 @@ export default function Auth({
   const actions = {
     login: "Log in",
     register: "Create account",
-    recover: review ? "Request password reset" : "Send reset link",
+    recover: "Send reset link",
   };
   let hint = "Use one account to find, request and share notes.";
   if (step === "other") hint = "Choose another way to recover your account.";
   else if (step === "recover") {
-    if (review) hint = "Enter your account email. The admin will review your request before sending a reset link.";
-    else if (delivery === "owner") hint = "Use a saved recovery passkey or contact the site owner for help.";
+    if (delivery === "owner") hint = "Use a saved recovery passkey or contact the site owner for help.";
     else hint = "Enter your account email to request a one-time reset link.";
   } else if (step === "sent") hint = requestedReview
     ? "Your password stays the same until you choose a new one."

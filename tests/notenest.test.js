@@ -327,3 +327,32 @@ test("A rejected email returns the request to the admin for the registered addre
   assert.ok(data.alerts.some(a=>a.kind==="password-reset" && a.message.includes(person.email)));
   assert(!JSON.stringify(data).includes("#reset-password?"));
 });
+
+test("Brevo sends a one-time link only to the registered address, never the recovery page",async t=>{
+  const sent=[];
+  t.mock.method(globalThis,"fetch",async (url,options)=>{
+    sent.push({url,method:options.method,message:JSON.parse(options.body)});
+    return {ok:true};
+  });
+  const {app,login}=await fixture(t,{}, {BREVO_FROM:"team@example.com",BREVO_API_KEY:pass()});
+  const account=user("Buyer"),guest=request(app);
+  await login(account,true);
+  assert.equal((await state(guest)).recovery.student,"email");
+  const unknown=await post(guest,"recover",{email:"unknown@example.test"}).expect(200);
+  assert.equal(sent.length,0);
+  const result=await post(guest,"recover",{email:account.email.toUpperCase(),recipient:"different@example.test",inbox:true}).expect(200);
+  assert.deepEqual(result.body,unknown.body);
+  assert.equal(result.body.mailbox,undefined);
+  assert.equal(sent.length,1);
+  assert.equal(sent[0].url,"https://api.brevo.com/v3/smtp/email");
+  assert.equal(sent[0].method,"POST");
+  assert.deepEqual(sent[0].message.to,[{email:account.email}]);
+  const reset=new URL(sent[0].message.textContent.split("\n")[2]);
+  assert.equal(reset.origin,"https://demo.example.test");
+  const token=new URLSearchParams(reset.hash.split("?")[1]).get("token");
+  assert.ok(token && !JSON.stringify(result.body).includes(token));
+  const password=pass();
+  await post(guest,"reset",{token,password}).expect(200);
+  await post(guest,"reset",{token,password}).expect(400);
+  await login({...account,password});
+});

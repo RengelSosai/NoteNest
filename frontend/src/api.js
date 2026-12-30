@@ -51,8 +51,12 @@ export default async function api(action, data, onProgress) {
           body: multi ? data : JSON.stringify(data),
         }
       : {},
-  );
-  const out = await res.json();
-  if (!res.ok) throw Error(out.error);
+  ).catch(error => {
+    if (action === "recover" || action === "reset")
+      throw Error("Couldn’t reach NoteNest. Check your internet connection and try again.");
+    throw error;
+  });
+  const out = await res.json().catch(()=>null);
+  if (!res.ok || !out) throw Error(out?.error || "NoteNest is temporarily unavailable. Please try again.");
   return out;
 }
