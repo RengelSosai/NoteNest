@@ -1,25 +1,45 @@
-# NoteNest – Academic Resource Sharing Platform
+# NoteNest
 
-NoteNest is a web-based academic resource sharing and marketplace
-platform designed for undergraduate students at the University of
-Vavuniya, Sri Lanka.
+**A University-Based Academic Resource Sharing and Marketplace Platform**
 
-The platform allows students to share, discover, purchase and request
-academic resources through a centralized and user-friendly system.
+[Open NoteNest](https://notenest-vavuniya.netlify.app/) · [Download the latest project ZIP](https://github.com/RengelSosai/NoteNest/archive/refs/heads/main.zip) · [Demonstration steps](#demonstration-steps) · [Password recovery](#11-authentication-and-password-recovery)
 
-## Quick start
+NoteNest helps students at the University of Vavuniya find notes by module code or subject, preview PDFs and request missing material. Verified student sellers respond to requests. Administrators review student IDs, permissions and complaints.
 
-Use Node.js 24 LTS and run these commands from the folder containing `package.json`.
+This is an academic demonstration. Payments use simulated balances in Sri Lankan rupees. The bundled student register is fictional. Use fictional accounts, sample ID documents and materials you have permission to share.
+
+## Run locally on Windows, macOS or Linux
+
+Install [Node.js 24 LTS](https://nodejs.org/) version 24.14.0 or later in the 24.x line. Extract the ZIP first. On Windows, open the **NoteNest-main** folder that contains **package.json**, type `cmd` in File Explorer’s address bar and press Enter.
 
 ```sh
+node --version
 npm ci
 npm test
 npm start
 ```
 
-Open <http://127.0.0.1:3000>. The first start creates a private `.env` containing the initial admin login, and a new `data/` directory. Use the Admin login link on the student login page. Change the admin password in Profile and store it privately. The database stores the current password hash. Editing the initial password later does not reset it.
+Visit [http://127.0.0.1:3000](http://127.0.0.1:3000) and leave that terminal running. Press Ctrl+C to stop. The development command `npm run dev` runs the same setup and start sequence. The local server serves both React and the API.
 
-The full application runs on Node.js. The hosted deployment runs the same frontend and Express API using Netlify Server and PostgreSQL. Payments are simulated. Use fictional identities for the demonstration.
+The first start creates a private `.env` file with the initial administrator login and a local `data/` directory. Choose **Log in → Admin login** and change the password in Profile. After the first sign-in, the database holds the current password hash. Editing the initial settings does not reset an existing account. Keep these files outside submissions and version control.
+
+### Commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm ci` | Install the dependencies pinned by the lockfile. |
+| `npm test` | Run the Node integration suite in temporary storage. |
+| `npm run build` | Bundle the local React application with esbuild. |
+| `npm run build:netlify` | Package the web assets and Node server locally. This command does not deploy. |
+| `npm run check:av` | Check the configured standalone scanner before trying uploads. |
+| `npm run start:mysql` | Run the optional MySQL configuration after setting up the database and `MYSQL_URL`. |
+
+### If something goes wrong
+
+- **ENOENT or missing package.json** — Run `dir package.json` in Command Prompt. If no file appears, open the inner project folder and retry. On macOS or Linux use `ls package.json`.
+- **Missing script** — Check `npm run` and confirm you downloaded the current main branch.
+- **Uploads blocked** — Check [the scanner configuration](#upload-checks). Browsing and search work without a local upload scanner.
+- **A password reset link is plain text** — Put the full link on a separate line in the email body. Keep the subject short. Request a fresh link if it was exposed, expired or already used.
 
 ## 1. Problem Statement
 
@@ -125,38 +145,28 @@ that are currently unavailable on the platform.
 
 ## 7. Technology Stack
 
-| Component | Technology |
-|-----------|------------|
-| Frontend | React.js |
-| Build Tool | esbuild |
-| Backend | Node.js |
-| API Framework | Express.js |
-| Database | SQLite locally, PostgreSQL on Netlify, optional MySQL |
-| Programming Language | JavaScript |
-| Styling | CSS |
-| Configuration | Environment Variables |
-| Version Control | Git and GitHub |
-| Payment System | Simulated Payments |
+| Component | Implementation |
+| --- | --- |
+| Frontend | React 18, JSX, JavaScript, HTML and CSS, bundled by esbuild |
+| API | Node.js 24, Express 5, JSON requests and Formidable multipart uploads |
+| Storage | Local SQLite and private files, Netlify PostgreSQL for records and private file bytes, optional MySQL and S3 adapters |
+| Documents | PDF.js viewer, pdf-lib previews and PDFium reconstruction on Netlify |
+| Accounts | Salted scrypt password hashes, server-side sessions and optional WebAuthn recovery passkeys |
+| Testing | Node test runner and Supertest |
+| Version control | Git and GitHub |
 
 ## 8. System Architecture
 
-```text
-                Users
-                  |
-                  v
-          React Frontend
-                  |
-                  v
-           REST API Layer
-                  |
-                  v
-        Node.js / Express Backend
-                  |
-         +--------+--------+
-         |                 |
-         v                 v
-      Database         PDF Storage
+```mermaid
+flowchart TD
+    A[Buyer, seller or administrator] --> B[React in the browser]
+    B <-->|JSON, PDF and multipart requests| C[Express API and access checks]
+    C <-->|Local| D[SQLite and private files]
+    C <-->|Netlify| E[PostgreSQL records and private files]
+    C -->|Optional reset email| F[Brevo or SMTP]
 ```
+
+The browser filters the loaded catalogue. For a missing item it sends `POST /api/request`. The server checks the buyer role and the request fields, stores the request and looks for a matching listing. A match can trigger a private buyer alert. Otherwise, active sellers and administrators receive the request. Sellers joining later can see outstanding requests. A seller can open a request to prefill the upload form. When a targeted response is published, the requester can receive a link and other sellers receive a short notice without a link.
 
 ## 9. Project Structure
 
@@ -169,6 +179,9 @@ NoteNest/
 |-- tests/
 |-- scripts/
 |-- shared/
+|-- netlify/
+|-- netlify.toml
+|-- Dockerfile
 |-- .env.example
 |-- .gitignore
 |-- package.json
@@ -184,6 +197,7 @@ NoteNest/
 | tests | Automated integration checks with a temporary database |
 | scripts | Setup, build and maintenance scripts |
 | shared | Shared application resources |
+| netlify | Server entry point and hosted PostgreSQL migrations |
 
 ## 10. Installation and demonstration
 
@@ -206,7 +220,7 @@ Windows uses Microsoft Defender by default. Linux requires a ClamAV daemon with 
 
 **Netlify full application.** The included `netlify.toml` uses `npm run build:netlify` to package the normal React entry point, reader and public artwork into `dist`. The Express API runs at `/api/*` through `netlify/server/index.mjs`. The site requires Netlify Server and Netlify Database. The platform applies the ordered PostgreSQL migrations on deployment. Never publish the source folder or `netlify/server` as static assets.
 
-On a new deployment set a unique `ADMIN_PASSWORD` of at least 16 characters via the hosting provider or set `NOTENEST_ADMIN_HASH` to an existing NoteNest-format scrypt hash. Keep both out of Git. The default administrator email is `admin@notenest.test`. Initial configuration is only used when creating the first admin. Once logged in change the password through Profile. For self-service email recovery see section 11.
+On a new deployment set a unique `ADMIN_PASSWORD` of at least 16 characters via the hosting provider or set `NOTENEST_ADMIN_HASH` to an existing NoteNest-format scrypt hash. Keep both out of Git. Use a dedicated administrator mailbox for self-service recovery. These settings initialise the first admin. After signing in, change the password through Profile. For self-service email recovery see section 11.
 
 The hosted database contains the accounts, requests, session records, transactions and private file bytes. It starts with a single import of 54 study resources generated from the project source. It never imports the local database or local uploads. Review receipts and download tickets are short-lived and may require reopening a document after the server restarts.
 
@@ -218,11 +232,11 @@ The hosted database contains the accounts, requests, session records, transactio
 
 Students and administrators use an email address and password. Registration does not verify inbox ownership. Administrative login has no second factor in this academic build. Use fictional records until a security and privacy review has been completed.
 
-Use **Forgot password?** on the student login page and enter the account email. On a hosted site without a mail provider, the admin receives an in-app notification. The student sees the same confirmation whether or not the email is registered.
+Use **Forgot password?** on the student login page and enter the account email. On a hosted site without a mail provider, the admin receives an in-app notification. The student sees a generic confirmation for a valid address.
 
 1. Open **Admin → Users → Password reset requests** and choose **Review reset**. Requests stay open for 24 hours.
 2. Verify the student’s identity independently. An email address alone does not prove account ownership. Dismiss requests that cannot be verified.
-3. Choose **Create reset link**, then **Open email draft**. Send the draft yourself to the registered address, or use **Copy link** to deliver it privately. Creating a link does not send mail. Never forward a link to an alternative address supplied by the requester.
+3. Choose **Create reset link**, then **Open email draft**. Send the draft yourself to the registered address, or use **Copy link** to paste it into the body of a private email to that same address. Creating a link does not send mail. Never forward a link to an alternative address supplied by the requester.
 
 Each link lasts 15 minutes and works once. The database stores only a digest of the token, so a server restart keeps the link valid. Issuing another link, dismissing a request, suspending the account or changing the password invalidates it. Resetting the password signs out existing sessions. Changing it from Profile keeps the current device signed in.
 
@@ -230,28 +244,17 @@ Set `PUBLIC_APP_URL` to the trusted public HTTPS origin for hosted resets. A con
 
 **Recovery without inbox access.** On your own device, open **Profile → Account settings → Recovery passkey**, confirm the current password and enroll your device. On the same website, choose **Forgot password? → Can’t access your email? → Use a recovery passkey**. Administrators can use **Other recovery options**. The device verifies the user. NoteNest does not see a PIN or biometric data. A passkey reset signs out all sessions and preserves the key. A password change in Profile, an email reset or account suspension invalidates the existing key. Enroll again to restore this option. If there is no saved passkey, use the email provider’s official recovery page to regain access to the registered address.
 
-For a private local demonstration, the reset link appears in the terminal running NoteNest. Anyone with access to that terminal can reset accounts. Hosted mode disables terminal recovery. For email delivery, configure `PUBLIC_APP_URL` with the HTTPS website address and use a verified Brevo sender or authenticated SMTP. The optional local Gmail setup is `npm run setup:email`. Use a real, separate admin mailbox to receive email. On Netlify set `BREVO_API_KEY` and `BREVO_FROM` privately in production environment variables, using a sender address verified by Brevo, then redeploy. NoteNest only addresses email to the mailbox stored on the account. If the mail provider rejects a student reset, the request moves to the admin queue.
+With the default private local configuration, the reset link appears in the terminal running NoteNest. Anyone with access to that terminal can reset accounts. Hosted mode disables terminal recovery. For email delivery, configure `PUBLIC_APP_URL` with the HTTPS website address and use a verified Brevo sender or authenticated SMTP. The optional local Gmail setup is `npm run setup:email`. Use a real, separate admin mailbox to receive email. On Netlify set `BREVO_API_KEY` and `BREVO_FROM` privately in production environment variables, using a sender address verified by Brevo, then redeploy. NoteNest only addresses email to the mailbox stored on the account. If the mail provider rejects a student reset, the request moves to the admin queue.
 
 ## 12. Security Considerations
 
-The project includes the following security measures.
-
-- Password hashing.
-- Authentication and authorization.
-- Role-based access control.
-- Session management.
-- Input validation.
-- Student identity verification.
-- PDF file validation.
-- Secure file access.
-- Copyright reporting.
-- Protection of sensitive user information.
-- Environment variable protection.
-- Password recovery credential expiration.
-- Single-use recovery credentials.
-- Protection against unauthorized administrator access.
-
-Security controls should be tested before public deployment.
+- Passwords use Node’s scrypt function and a random salt. Changing a password signs out other devices. Resetting a password invalidates existing sessions.
+- The server checks the session, role, resource ownership and purchase status. Hosted sessions use secure, HTTP-only, SameSite cookies and expire after eight hours.
+- Reviewed ID files enter a deletion queue. Check the administrator dashboard for pending deletions. The registration number and decision history can remain after the uploaded file is removed.
+- Seller sales views hide buyer names and account IDs. Request matches and review responses omit unnecessary personal identifiers. Avoid typing personal details into public requests or feedback.
+- Local antivirus checks and hosted PDF reconstruction have different coverage. See [Hosting](#hosting). Duplicate detection cannot prove ownership.
+- Email format checks do not verify access to the inbox. The administrator password has no mandatory second factor. A recovery passkey is a separate account recovery option.
+- Keep `.env`, real registers, account data, private uploads, reset links, logs and backups out of Git. Rotate any exposed secrets, including those found in older revisions.
 
 ## 13. User Interface Design
 
@@ -278,20 +281,7 @@ The design aims to provide a comfortable academic environment.
 
 ## 14. Comparison with Existing Platforms
 
-| Feature | NoteNest | Studocu | Course Hero | Stuvia |
-|---------|----------|---------|-------------|--------|
-| University-specific focus | Yes | Broad | Broad | Broad |
-| Academic resource sharing | Yes | Yes | Yes | Yes |
-| Resource marketplace | Yes | Varies | Varies | Yes |
-| Local module catalogue | Yes | Varies | Varies | Varies |
-| Missing resource requests | Core feature | Varies | Varies | Varies |
-
-NoteNest focuses specifically on the academic requirements of
-University of Vavuniya students.
-
-Its main distinguishing features are the local academic module
-catalogue, student contributor verification and missing-resource
-request workflow.
+[Studocu](https://help.studocu.com/hc/en-us/articles/360054732371-How-do-I-find-documents-on-Studocu) supports institution and course filters. [Course Hero](https://www.coursehero.com/) offers document search and expert help. [Stuvia](https://help.stuvia.com/en/) supports document sales. [Kuppi Hub](https://kuppihub.org/) also offers module search by code or name. NoteNest combines the Vavuniya module directory, seller approval and a request-to-upload workflow. The comparison describes each service’s focus without assuming other features are absent.
 
 ## 15. Copyright and Academic Integrity
 
@@ -330,9 +320,9 @@ rather than physical product delivery.
 
 ## 18. Future Enhancements
 
-- Optional multi-factor authentication.
-- Real email notification integration.
-- Secure payment gateway integration.
+- Mandatory multi-factor authentication for administrators.
+- Verified email ownership and optional email alerts for request matches.
+- Payment gateway integration with independently verified transactions and refunds.
 - Mobile application development.
 - Advanced resource recommendations.
 - Improved contributor analytics.
@@ -342,6 +332,8 @@ rather than physical product delivery.
 - Expanded academic module support.
 
 ## 19. Verification and project status
+
+The integration suite currently contains 15 tests. A simulated email delivery error is expected during the rejected-delivery test. Use the final pass and fail counts to interpret the result. Run both build commands in the table above when checking a release.
 
 Run `npm test` to check permissions, session revocation, password reset, maintenance, curriculum data, seller review, duplicate detection and request matching. Tests use temporary storage, simulated mail delivery and controlled scanner responses. A real scanner can be checked independently using `npm run check:av`.
 
